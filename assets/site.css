@@ -161,8 +161,8 @@ a:hover { text-decoration-color: var(--signal); }
 
 /* ---------- selected work ---------- */
 .work { position: relative; z-index: 1; }
-.work.turning { height: 360vh; }   /* one revolution of five panels */
-.work-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column;
+
+.work-pin { position: relative; min-height: min(100svh, 980px); display: flex; flex-direction: column;
   align-items: center; justify-content: center; overflow: hidden; padding: 70px 16px 24px; }
 .work-head { position: relative; z-index: 2; width: min(72rem, 100%); display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 8px; }
 .work-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(3rem, 7vw, 5.8rem); line-height: .92; letter-spacing: -.015em; }
@@ -202,6 +202,10 @@ a.panel:hover .p-u { color: var(--signal); }
 .ring-nav { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 16px; font-variant-numeric: tabular-nums; }
 .btn.round { width: 48px; padding: 0; }
 .btn.round:hover { background: var(--ink); color: var(--paper); }
+/* pause / play: two bars, or a triangle when paused */
+.btn.play { margin-left: 8px; width: 44px; height: 44px; min-height: 0; }
+.btn.play i { display: block; width: 10px; height: 12px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.btn.play.paused i { width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; margin-left: 3px; }
 .ring-count { min-width: 4.5em; text-align: center; color: var(--muted); }
 
 .work.flat .work-pin { position: static; height: auto; padding: 96px 20px 48px; }

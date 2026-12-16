@@ -1,5 +1,5 @@
-// "Selected work": each .work section holds a ring of panels that turns as the visitor scrolls
-// through it, and stops when they stop. Two rings of five: Advisory, then Speaking and media.
+// "Selected work": each .work section holds a ring of panels that turns on its own while it is on screen,
+// and by hand (drag, swipe, buttons, arrow keys). The page is never pinned: scrolling goes straight past. Two rings of five: Advisory, then Speaking and media.
 // Panels facing away fall out of focus (depth of field). Reduce Motion gets a plain grid.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,24 +68,26 @@
     const N = items.length, STEP = 360 / N;
 
     // ---- geometry. Few panels make a tight polygon, so keep a minimum radius that leaves air between them.
-    let R = 0, top = 0, range = 1;
+    let R = 0;
     function measure() {
       const w = panels[0].offsetWidth;
       R = Math.max((w / 2) / Math.tan(Math.PI / N) * 1.12, w * 1.02);
       items.forEach((li, i) => { li.style.transform = `rotateY(${i * STEP}deg) translateZ(${R.toFixed(0)}px)`; });
-      top = sec.getBoundingClientRect().top + scrollY;
-      range = Math.max(1, sec.offsetHeight - innerHeight);
     }
 
-    // ---- motion. Scrolling through the section turns the ring one full revolution (the last panel flows back into the first).
-    // Drag, swipe, the arrow buttons and arrow keys add their own turn on top, with no end in either direction.
-    let rot = 0, goal = 0, extra = 0, raf = 0, active = -1;
+    // ---- motion. The ring is not pinned: the page scrolls straight past it.
+    // It turns on its own, one panel every few seconds, while it is on screen. Drag, swipe, the arrow buttons
+    // and arrow keys turn it by hand, with no end in either direction; any of them, a hover or keyboard focus pauses the spin.
+    const DWELL = 3500;                                   // ms each panel faces the visitor
+    const RESUME = 6000;                                  // ms of quiet after a hand turn before the spin picks up again
+    let rot = 0, goal = 0, raf = 0, active = -1;
+    let seen = false, hover = false, focus = false, stopped = false, last = 0, timer = 0;
     const count = sec.querySelector('.ring-count');
-    const scrollRot = () => -Math.min(1, Math.max(0, (scrollY - top) / range)) * 360;
-    function target() { goal = scrollRot() + extra; if (!raf) raf = requestAnimationFrame(tick); }
+    const playBtn = sec.querySelector('[data-ring="play"]');
+    function target() { if (!raf) raf = requestAnimationFrame(tick); }
     function tick() {
       raf = 0;
-      rot += (goal - rot) * .14;
+      rot += (goal - rot) * .09;
       if (Math.abs(goal - rot) < .02) rot = goal; else raf = requestAnimationFrame(tick);
       ring.style.transform = `translateZ(${(-R).toFixed(0)}px) rotateX(-7deg) rotateY(${rot.toFixed(2)}deg)`;
       let best = 0, bestF = -2;
@@ -103,12 +105,36 @@
       }
     }
     // turn by whole panels and land square to the viewer
-    function step(d) {
-      const next = Math.round((goal - d * STEP) / STEP) * STEP;
-      extra = next - scrollRot(); target();
+    function turn(d) { goal = Math.round((goal - d * STEP) / STEP) * STEP; target(); }
+    function step(d) { last = performance.now(); turn(d); }
+
+    // ---- auto spin
+    const running = () => seen && !hover && !focus && !stopped && !document.hidden;
+    function loop() {
+      clearTimeout(timer);
+      if (!running()) return;
+      const wait = Math.max(0, last + RESUME - performance.now());
+      timer = setTimeout(() => { if (running()) { if (performance.now() - last >= RESUME - 50) turn(1); } loop(); }, wait || DWELL);
     }
-    sec.querySelector('[data-ring="prev"]').addEventListener('click', () => step(-1));
-    sec.querySelector('[data-ring="next"]').addEventListener('click', () => step(1));
+    function setStopped(v) {
+      stopped = v;
+      if (playBtn) {
+        playBtn.setAttribute('aria-label', v ? 'Play the rotation' : 'Pause the rotation');
+        playBtn.classList.toggle('paused', v);
+      }
+      loop();
+    }
+    if (playBtn) playBtn.addEventListener('click', () => setStopped(!stopped));
+    new IntersectionObserver(es => { seen = es[0].isIntersecting && es[0].intersectionRatio > .35; loop(); }, { threshold: [0, .35, .6] }).observe(ring.parentElement);
+    document.addEventListener('visibilitychange', loop);
+    const stage0 = ring.parentElement;
+    stage0.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') { hover = true; loop(); } });
+    stage0.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { hover = false; last = performance.now() - RESUME + DWELL; loop(); } });
+    sec.addEventListener('focusin', () => { focus = true; loop(); });
+    sec.addEventListener('focusout', () => { focus = false; loop(); });
+
+    sec.querySelector('[data-ring="prev"]').addEventListener('click', () => { step(-1); loop(); });
+    sec.querySelector('[data-ring="next"]').addEventListener('click', () => { step(1); loop(); });
     ring.addEventListener('keydown', ev => {
       if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); }
       if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); }
@@ -124,14 +150,13 @@
       if (horiz == null && Math.hypot(dx, dy) > 6) horiz = Math.abs(dx) > Math.abs(dy);
       if (!horiz) return;
       if (Math.abs(dx) > 3) moved = true;
-      extra += dx * .28; dx0 = ev.clientX; dy0 = ev.clientY; target();
+      goal += dx * .28; last = performance.now(); dx0 = ev.clientX; dy0 = ev.clientY; target();
     });
-    const release = () => { if (dx0 != null && moved) step(0); dx0 = null; };
+    const release = () => { if (dx0 != null && moved) { step(0); loop(); } dx0 = null; };
     addEventListener('pointerup', release); addEventListener('pointercancel', release);
     stage.addEventListener('click', ev => { if (moved) { ev.preventDefault(); moved = false; } }, true);
     stage.addEventListener('dragstart', ev => ev.preventDefault());
 
-    addEventListener('scroll', target, { passive: true });
     addEventListener('resize', () => { measure(); target(); });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); target(); });
     measure(); target();
