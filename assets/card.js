@@ -44,7 +44,12 @@
   setFace(false, true);
   card.querySelectorAll('[data-flip]').forEach(b => b.addEventListener('click', () => setFace(!card.classList.contains('flipped'))));
   if (location.hash === '#contact') { setFace(true, true); }
-  addEventListener('hashchange', () => setFace(location.hash === '#contact'));
+  // only #contact moves the card; other links (#work, #speaking) must scroll to their section untouched
+  addEventListener('hashchange', () => {
+    const toBack = location.hash === '#contact';
+    if (toBack) setFace(true);
+    else if (card.classList.contains('flipped')) setFace(false, true);
+  });
 
   // ---- tilt + sheen that follows the pointer (desktop only)
   if (fine && !reduce) {
