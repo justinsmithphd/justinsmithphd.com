@@ -8,6 +8,8 @@ EMAIL;TYPE=WORK:contact@advancedanalyticsgroup.org
 URL:https://justinsmithphd.com/
 URL:https://advancedanalyticsgroup.org/
 URL:https://tacticalneuro.com/
+URL;TYPE=LinkedIn:https://www.linkedin.com/in/justinsmithphd/
+X-SOCIALPROFILE;TYPE=linkedin:https://www.linkedin.com/in/justinsmithphd/
 ADR;TYPE=WORK:;;;Boise;ID;;USA
 NOTE:AI advisory: advancedanalyticsgroup.org. Speaking and training: tacticalneuro.com.
 END:VCARD
