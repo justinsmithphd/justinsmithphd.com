@@ -1,15 +1,27 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0e0d0b">
+<meta name="color-scheme" content="dark">
 {% assign t = page.title | default: site.title %}
+{% assign d = page.description | default: site.description | strip_html | strip_newlines | truncate: 160 %}
 <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
-<meta name="description" content="{{ page.description | default: page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}">
+<meta name="description" content="{{ d }}">
+<meta name="author" content="Justin Smith">
 <meta property="og:title" content="{{ t }}">
-<meta property="og:description" content="{{ page.description | default: page.excerpt | default: site.description | strip_html | strip_newlines | truncate: 160 }}">
+<meta property="og:description" content="{{ d }}">
 <meta property="og:url" content="{{ page.url | absolute_url }}">
-<meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:type" content="profile">
+<meta property="og:image" content="{{ '/assets/og.jpg' | absolute_url }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Justin Smith, PhD. Neuroscientist, AI advisor, speaker.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{{ page.url | absolute_url }}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='black'/><rect x='5' y='3' width='6' height='10' fill='white'/></svg>">
+<link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+<link rel="preload" href="{{ '/assets/fonts/instrument-serif-latin-400-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Justin Smith","honorificSuffix":"PhD","url":"https://justinsmithphd.com/","jobTitle":"Neuroscientist and AI advisor","homeLocation":{"@type":"Place","name":"Boise, Idaho"},"knowsAbout":["Neuroscience","Artificial intelligence","AI governance","Decision-making under stress"],"worksFor":[{"@type":"Organization","name":"Advanced Analytics Group","url":"https://advancedanalyticsgroup.org/"},{"@type":"Organization","name":"Tactical Neuroscience","url":"https://tacticalneuro.com/"}],"sameAs":["https://advancedanalyticsgroup.org/","https://tacticalneuro.com/"]}
+</script>

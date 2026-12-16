@@ -176,7 +176,7 @@
   const S = new Float32Array(12);
   // ---- flight: e in [0,1], 0 = deep space, 1 = landed. Altitude is exponential in e,
   // so every scroll notch / second covers the same *ratio* of distance (feels like constant speed).
-  const APPROACH = 5.2, H_FAR = 500, H_LAND = 3;
+  const APPROACH = 3.4, H_FAR = 500, H_LAND = 3;
   const altitude = e => H_LAND * Math.pow(H_FAR / H_LAND, 1 - e);
   let e = reduce ? .3 : 0, target = 1, introDone = false, landed = false, fading = false;
   const smooth = x => x * x * (3 - 2 * x);
@@ -185,7 +185,10 @@
   function land() { if (!landed) { landed = true; dispatchEvent(new Event('camo:landed')); } }
 
   // scroll up = climb back to orbit, scroll down = descend
+  // When the card is taller than the screen, card.js adds body.scrolls and the page scrolls normally.
+  const flying = () => !document.body.classList.contains('scrolls');
   addEventListener('wheel', ev => {
+    if (!flying()) return;
     ev.preventDefault();
     introDone = true;
     const dy = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaY;
@@ -196,13 +199,20 @@
   let ty = null;
   addEventListener('touchstart', ev => { ty = ev.touches[0].clientY; }, { passive: true });
   addEventListener('touchmove', ev => {
-    if (ty == null) return;
+    if (ty == null || !flying()) return;
     const y = ev.touches[0].clientY;
     introDone = true;
     target = Math.min(1, Math.max(0, target - (y - ty) * 0.0025)); ty = y;
     dispatchEvent(new Event('camo:scrolled'));
   }, { passive: true });
+  // skip / fast-forward the approach (Skip button, click, return visit)
+  addEventListener('camo:skip', () => {
+    if (introDone) return;
+    introDone = true; target = 1;
+    if (reduce) { e = 1; canvas.style.opacity = '1'; } else e = Math.max(e, .45);
+  });
   addEventListener('keydown', ev => {
+    if (!flying()) return;
     if (ev.key === 'ArrowUp' || ev.key === 'PageUp') { introDone = true; target = Math.max(0, target - .15); }
     if (ev.key === 'ArrowDown' || ev.key === 'PageDown' || ev.key === ' ') { introDone = true; target = Math.min(1, target + .15); }
   });

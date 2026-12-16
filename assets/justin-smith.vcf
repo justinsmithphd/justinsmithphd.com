@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Smith;Justin;;;PhD
+FN:Justin Smith, PhD
+TITLE:Neuroscientist, AI advisor and speaker
+ORG:Advanced Analytics Group
+EMAIL;TYPE=WORK:contact@advancedanalyticsgroup.org
+URL:https://justinsmithphd.com/
+URL:https://advancedanalyticsgroup.org/
+URL:https://tacticalneuro.com/
+ADR;TYPE=WORK:;;;Boise;ID;;USA
+NOTE:AI advisory: advancedanalyticsgroup.org. Speaking and training: tacticalneuro.com.
+END:VCARD

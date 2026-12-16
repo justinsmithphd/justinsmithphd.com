@@ -1,20 +1,98 @@
 ---
 layout: null
+description: Neuroscientist and AI advisor. Independent AI advice for public agencies and regulated organizations, and brain-science training for people who decide under pressure.
 ---
 <!doctype html>
 <html lang="en">
 <head>
 {% include head.html %}
 </head>
-<body>
+<body class="home-page intro">
   <canvas id="camo" aria-hidden="true"></canvas>
-  <main class="home">
-    <div class="type" id="type">
-      <noscript>Hello. My name is Justin Smith. Find my work: <a href="https://advancedanalyticsgroup.org/">advancedanalyticsgroup.org</a> and <a href="https://tacticalneuro.com/">tacticalneuro.com</a>.</noscript>
+  <button class="skip" id="skip" type="button">Skip intro</button>
+
+  <main class="stage" id="stage">
+    <div class="card" id="card">
+      <div class="card-inner" id="cardInner">
+
+        <!-- FRONT: who, and the two doors -->
+        <section class="face front" id="front" aria-labelledby="name">
+          <header class="card-top">
+            <span class="mono label">Neuroscience · AI · Decisions</span>
+            <span class="mono label coords" aria-hidden="true">43.61°N 116.20°W</span>
+          </header>
+
+          <h1 id="name" class="name" tabindex="-1">Justin Smith<span class="phd">, PhD</span></h1>
+          <p class="role mono">Neuroscientist. AI advisor. Speaker.</p>
+
+          <p class="thesis" id="thesis">I help leaders make better decisions: about the machines they adopt, and under the pressure they face.</p>
+
+          <nav class="doors" aria-label="Ways to work with me">
+            <a class="door" href="https://advancedanalyticsgroup.org/" rel="noopener">
+              <span class="door-k mono">01 / Advisory</span>
+              <span class="door-t">AI decisions you can defend</span>
+              <span class="door-d">Independent AI strategy, audits and vendor reviews for public agencies and regulated organizations.</span>
+              <span class="door-u mono">advancedanalyticsgroup.org <span aria-hidden="true">↗</span></span>
+            </a>
+            <a class="door" href="https://tacticalneuro.com/" rel="noopener">
+              <span class="door-k mono">02 / Speaking & training</span>
+              <span class="door-t">Decisions under stress</span>
+              <span class="door-d">Keynotes and workshops that turn brain science into training for law enforcement, fire and EMS.</span>
+              <span class="door-u mono">tacticalneuro.com <span aria-hidden="true">↗</span></span>
+            </a>
+          </nav>
+
+          <footer class="card-foot">
+            <button class="btn primary" type="button" data-flip aria-controls="back">Get in touch <span aria-hidden="true">↻</span></button>
+            <a class="btn" href="{{ '/assets/justin-smith.vcf' | relative_url }}" download>Save contact</a>
+          </footer>
+        </section>
+
+        <!-- BACK: contact -->
+        <section class="face back" id="back" aria-labelledby="talk">
+          <header class="card-top">
+            <span class="mono label">Contact</span>
+            <button class="mono label linkish" type="button" data-flip aria-controls="front">↺ Turn over</button>
+          </header>
+
+          <h2 id="talk" class="name small" tabindex="-1">Let’s talk.</h2>
+          <p class="role mono">Heard me on a podcast? Start here.</p>
+
+          <ul class="contact">
+            <li>
+              <span class="mono label">AI advisory</span>
+              <a href="mailto:contact@advancedanalyticsgroup.org?subject=Hello%20from%20justinsmithphd.com">contact@advancedanalyticsgroup.org</a>
+            </li>
+            <li>
+              <span class="mono label">Speaking & training</span>
+              <a href="https://tacticalneuro.com/pages/contact" rel="noopener">Booking request at tacticalneuro.com</a>
+            </li>
+            <li>
+              <span class="mono label">Based in</span>
+              <span>Boise, Idaho. Working everywhere.</span>
+            </li>
+          </ul>
+
+          <div class="back-foot">
+            <a class="btn primary" href="{{ '/assets/justin-smith.vcf' | relative_url }}" download>Save contact to phone</a>
+            <figure class="qr">
+              <img src="{{ '/assets/qr.svg' | relative_url }}" width="84" height="84" alt="QR code linking to justinsmithphd.com">
+              <figcaption class="mono">Share this card</figcaption>
+            </figure>
+          </div>
+        </section>
+
+      </div>
     </div>
+
+    <p class="heard mono" id="heard">
+      <span class="grp"><span class="label">Heard on</span> Fieldcraft Survival · The Warrior Monk Podcast</span>
+      <span class="grp"><span class="label">Worked with</span> Oracle · NY State DCJS · Boise State University</span>
+    </p>
   </main>
-  <div class="hint" id="hint">scroll up to leave orbit</div>
+
+  <div class="hint" id="hint" aria-hidden="true">scroll up to leave orbit</div>
   <script src="{{ '/assets/camo.js' | relative_url }}" defer></script>
-  <script src="{{ '/assets/typewriter.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/card.js' | relative_url }}" defer></script>
 </body>
 </html>
