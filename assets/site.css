@@ -146,9 +146,16 @@ a:hover { text-decoration-color: var(--signal); }
   background: rgb(var(--paper-rgb) / .82); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); overflow: hidden; }
 .marquee { overflow: hidden; }
 .track { display: flex; width: max-content; gap: 48px; padding: 16px 0; font-size: 20px; letter-spacing: -.01em;
-  animation: marquee 60s linear infinite; }
-.track span { white-space: nowrap; }
-.track b { font-weight: 400; color: var(--muted); margin-right: 8px; }
+  animation: marquee 110s linear infinite; }
+.grp { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.grp::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); align-self: center; margin-right: 6px; }
+.grp b { font-weight: 400; color: var(--muted); }
+
+/* arrows are drawn, not typed: iPhones turn the arrow characters into emoji */
+.ar { display: inline-block; width: .8em; height: .8em; vertical-align: -.06em; background: currentColor;
+  -webkit-mask: url('arrow.svg') center / contain no-repeat; mask: url('arrow.svg') center / contain no-repeat; }
+.ar.e { transform: rotate(45deg); } .ar.w { transform: rotate(-135deg); } .ar.n { transform: rotate(-45deg); }
+.big-cta .ar { width: .62em; height: .62em; vertical-align: .02em; }
 .proof:hover .track { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
@@ -241,7 +248,12 @@ body.intro .front > * { opacity: 0; transform: translateY(8px); }
   .contact div { grid-template-columns: 1fr; gap: 2px; }
   .portrait { width: 92px; }
   .back-foot { flex-direction: column; align-items: flex-start; gap: 16px; }
-  .track { font-size: 18px; gap: 36px; }
+  /* the proof strip becomes three quiet rows on phones */
+  .track { animation: none; width: auto; display: grid; gap: 12px; padding: 18px 20px; font-size: 17px; line-height: 1.4; }
+  .track > [aria-hidden] { display: none; }
+  .grp { display: grid; grid-template-columns: 6.6rem 1fr; gap: 12px; white-space: normal; }
+  .grp::before { display: none; }
+  .map-labels { display: none; }
   .ring-stage { --pw: 86vw; height: calc(var(--pw) * 1.78); }
   .ring { height: calc(var(--pw) * 1.42); }
   .work.turning .ring > li.fig { width: calc(var(--pw) * 1.05); margin-left: calc(var(--pw) * -.525); }
@@ -255,7 +267,9 @@ body.intro .front > * { opacity: 0; transform: translateY(8px); }
 
 @media (prefers-reduced-motion: reduce) {
   .card, .card-inner, .front > *, .door, .door-a, .big-cta span { transition-duration: .01s !important; transition-delay: 0s !important; }
-  .track { animation: none; flex-wrap: wrap; width: auto; padding: 16px 20px; row-gap: 8px; }
+  .track { animation: none; width: min(72rem, 100%); margin: 0 auto; display: grid; gap: 10px; padding: 18px 20px; }
+  .grp { display: grid; grid-template-columns: 8rem 1fr; gap: 12px; white-space: normal; }
+  .grp::before { display: none; }
 }
 
 /* ---------- simple pages (404) ---------- */

@@ -18,7 +18,8 @@
 
   // ---- marquee: duplicate the run once so the loop is seamless
   const track = document.getElementById('track');
-  if (track && !reduce) [...track.children].forEach(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a').forEach(a => a.tabIndex = -1); track.appendChild(c); });
+  // three extra copies, so the loop never shows a gap even on very wide screens (CSS moves it by half)
+  if (track && !reduce) { const set = [...track.children]; for (let k = 0; k < 3; k++) set.forEach(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a').forEach(a => a.tabIndex = -1); track.appendChild(c); }); }
 
   // ---- reveal: the card settles in once the fonts are ready (no intro to wait through)
   let shown = false;
