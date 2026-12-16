@@ -117,7 +117,10 @@ body.home-page:not(.scrolls) { overflow: hidden; overscroll-behavior: none; heig
 .thesis .typed em { font-style: italic; }
 
 /* two doors */
-.doors { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.doors { display: grid; grid-template-columns: 1.3fr 1fr; gap: .8rem; }
+.door.lead { border-color: rgba(236,228,214,.4); background: rgba(236,228,214,.07); }
+.door.lead .door-t { font-size: 1.7rem; }
+.door.lead .door-u { font-weight: 600; color: var(--fg); }
 .door {
   display: flex; flex-direction: column; gap: .3rem;
   padding: 1rem 1.1rem 1.05rem;
