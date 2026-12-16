@@ -1,5 +1,7 @@
-// Topographic contour background (WebGL, procedural, original).
-// A slow height field drawn as fine contour lines; every fifth line is an index contour.
+// Topographic contour background (WebGL). The terrain is the real Boise Foothills, from downtown
+// up toward Bogus Basin: USGS 3DEP elevation via AWS Terrain Tiles, smoothed and stored in
+// assets/boise-foothills.png as 16-bit height (R = high byte, G = low byte).
+// Contours drawn in the shader; every fifth line is an index contour. The map drifts very slowly.
 // The terrain rises gently under the pointer, and drifts a little as the visitor scrolls.
 // Reduce Motion: one still frame. No WebGL: the CSS .bg ground shows instead.
 (() => {
@@ -13,7 +15,7 @@
   const FS = `
   #extension GL_OES_standard_derivatives : enable
   precision highp float;
-  uniform vec2 R; uniform float T, S, D; uniform vec2 M; uniform float MS;
+  uniform vec2 R; uniform float T, S, D; uniform vec2 M; uniform float MS; uniform sampler2D H; uniform vec2 HS;
 
   float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
   float noise(vec2 p){ vec2 i=floor(p), f=fract(p), u=f*f*(3.-2.*f);
@@ -21,12 +23,29 @@
   float fbm(vec2 p){ float a=.5, s=0.; mat2 r=mat2(.8,.6,-.6,.8);
     for(int i=0;i<4;i++){ s+=a*noise(p); p=r*p*2.02+11.3; a*=.5; } return s; }
 
+  // 16-bit height with manual bilinear filtering (byte pairs must not be blended directly)
+  float hgt(vec2 t){
+    vec2 px = t*HS - .5, i = floor(px), f = px - i;
+    vec2 a = (i + .5)/HS, b = (i + vec2(1.5,.5))/HS, c = (i + vec2(.5,1.5))/HS, d = (i + 1.5)/HS;
+    vec4 A = texture2D(H,a), B = texture2D(H,b), C = texture2D(H,c), E = texture2D(H,d);
+    const float K = 255./65536.;
+    float ha = A.r*255./256. + A.g*K, hb = B.r*255./256. + B.g*K;
+    float hc = C.r*255./256. + C.g*K, he = E.r*255./256. + E.g*K;
+    return mix(mix(ha,hb,f.x), mix(hc,he,f.x), f.y);
+  }
+
   void main(){
-    vec2 uv = gl_FragCoord.xy / R.y;                  // screen-height units
-    vec2 p = uv*1.35 + vec2(0., S);                    // S: scroll drift
-    // terrain: slow domain-warped fbm, breathing over minutes
-    vec2 q = vec2(fbm(p + T*.006), fbm(p + 4.7 - T*.005));
-    float h = fbm(p + q*.9 + T*.004);
+    vec2 uv = gl_FragCoord.xy / R;
+    // cover-fit the map, zoomed in a little so it can wander without showing an edge
+    float ar = (R.x/R.y) / (HS.x/HS.y);
+    vec2 t = uv - .5;
+    t *= ar > 1. ? vec2(1., 1./ar) : vec2(ar, 1.);
+    t /= 1.3;
+    t += vec2(.5) + vec2(.06*sin(T*.011), .05*cos(T*.008)) + vec2(0., -S);
+    t.y = 1. - t.y;
+    float h = hgt(clamp(t, 0., 1.));
+    vec2 q = vec2(0.);
+    uv = gl_FragCoord.xy / R.y;
     // a soft hill under the pointer
     vec2 m = M / R.y;
     float d = length(uv - m);
@@ -66,6 +85,24 @@
   const U = n => gl.getUniformLocation(prog, n);
   const uR = U('R'), uT = U('T'), uS = U('S'), uD = U('D'), uM = U('M'), uMS = U('MS');
 
+  const uH = U('H'), uHS = U('HS');
+  const tex = gl.createTexture(); let texOK = false, HSx = 1, HSy = 1;
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  const img = new Image();
+  img.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    HSx = img.width; HSy = img.height; texOK = true;
+    if (reduce) draw(performance.now());
+    canvas.classList.add('on');
+  };
+  img.src = canvas.dataset.src;
+  gl.uniform1i(uH, 0);
+
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(0);
@@ -83,7 +120,7 @@
   document.addEventListener('pointerleave', () => { aim.s = 0; });
 
   let sc = scrollY, scs = scrollY;
-  addEventListener('scroll', () => { sc = scrollY; if (reduce) draw(performance.now()); }, { passive: true });
+  addEventListener('scroll', () => { sc = scrollY; if (reduce && texOK) draw(performance.now()); }, { passive: true });
 
   const t0 = performance.now(); let last = t0, visible = true;
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (visible && !reduce) requestAnimationFrame(frame); });
@@ -97,15 +134,15 @@
     const vh = innerHeight || 1;
     gl.uniform2f(uR, canvas.width, canvas.height);
     gl.uniform1f(uT, reduce ? 30 : 30 + t);
-    gl.uniform1f(uS, scs / vh * .18);                                   // terrain slides slowly as you scroll
+    gl.uniform1f(uS, scs / vh * .05);                                   // terrain slides slowly as you scroll
     gl.uniform1f(uD, 1 - .45 * Math.min(1, scs / vh));                  // lines recede behind the ring
     gl.uniform2f(uM, cur.x * canvas.width, cur.y * canvas.height);
     gl.uniform1f(uMS, reduce ? 0 : cur.s);
+    gl.uniform2f(uHS, HSx, HSy);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  function frame(now) { if (!visible) return; draw(now); requestAnimationFrame(frame); }
+  function frame(now) { if (!visible) return; if (texOK) draw(now); requestAnimationFrame(frame); }
 
-  if (reduce) { addEventListener('resize', () => draw(performance.now())); draw(performance.now()); }
+  if (reduce) addEventListener('resize', () => texOK && draw(performance.now()));
   else requestAnimationFrame(frame);
-  requestAnimationFrame(() => canvas.classList.add('on'));
 })();

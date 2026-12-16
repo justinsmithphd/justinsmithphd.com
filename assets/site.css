@@ -118,9 +118,10 @@ a:hover { text-decoration-color: var(--fg); }
 
 .thesis {
   font-family: var(--serif); font-size: clamp(1.25rem, 2.5vw, 1.55rem); line-height: 1.28;
-  margin: 1.25rem 0 1.5rem; max-width: 34ch; min-height: 2.6em;
+  margin: 1.2rem 0 1.2rem; max-width: 30ch; min-height: 2.6em;
 }
 .thesis .typed em { font-style: italic; }
+.bio { margin: -.6rem 0 1.4rem; max-width: 52ch; color: var(--dim); font-size: .95rem; line-height: 1.55; }
 
 /* two doors */
 .doors { display: grid; grid-template-columns: 1.3fr 1fr; gap: .8rem; }
@@ -203,7 +204,7 @@ body.intro .front > * { opacity: 0; transform: translateY(8px); }
 body.intro .cue { opacity: 0; }
 
 .work { position: relative; z-index: 1; }
-.work.turning { height: 520vh; }
+.work.turning { height: 580vh; }
 .work.turning .ring-stage { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .work.turning .ring-stage:active { cursor: grabbing; }
 .work-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column;
