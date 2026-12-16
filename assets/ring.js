@@ -56,7 +56,7 @@
     }
     return svg;
   }
-  panels.forEach((p, i) => p.prepend(motif(p.dataset.motif || 'orbit', i + 1)));
+  panels.forEach((p, i) => { if (p.dataset.motif !== 'none') p.prepend(motif(p.dataset.motif || 'orbit', i + 1)); });
 
   if (reduce || !CSS.supports('transform-style', 'preserve-3d')) {
     sec.classList.add('flat');
