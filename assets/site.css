@@ -42,10 +42,15 @@ a:hover { text-decoration-color: var(--fg); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- background ---------- */
-#camo { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+/* Quiet placeholder ground: deep warm charcoal, one soft light, fine grain. */
+.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 50% 38%, rgba(236,228,214,.07), transparent 70%),
+    radial-gradient(120% 90% at 50% 120%, rgba(201,120,90,.06), transparent 60%),
+    #0e0d0b; }
+.bg::after { content: ""; position: absolute; inset: 0; opacity: .09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-#camo { opacity: 0; transition: opacity 1.6s ease; transform: scale(1.04); /* hides blur edges */ }
-#camo.on { opacity: 1; }
 
 .stage {
   position: relative; z-index: 1;
@@ -197,6 +202,8 @@ body.intro .cue { opacity: 0; }
 
 .work { position: relative; z-index: 1; }
 .work.turning { height: 520vh; }
+.work.turning .ring-stage { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.work.turning .ring-stage:active { cursor: grabbing; }
 .work-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column;
   align-items: center; justify-content: center; overflow: hidden; padding: 1.5rem 1rem; }
 .work-head { text-align: center; margin-bottom: 1rem; }
@@ -278,7 +285,7 @@ a.panel:hover .p-u { color: var(--fg); }
 .page footer { margin-top: 4rem; color: var(--dim); font-size: .9rem; }
 
 @media print {
-  .work, .site-foot, .cue, #camo, .card-foot, .back-foot .btn { display: none !important; }
+  .work, .site-foot, .cue, .bg, .card-foot, .back-foot .btn { display: none !important; }
   body { overflow: visible !important; background: #fff; color: #000; }
   .face { position: static; transform: none !important; backdrop-filter: none; background: #fff; color: #000; border-color: #999; margin-bottom: 1rem; }
   .card-inner { display: block; transform: none !important; }

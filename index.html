@@ -8,7 +8,7 @@ description: Neuroscientist and AI advisor. Independent AI advice for public age
 {% include head.html %}
 </head>
 <body class="home-page intro">
-  <canvas id="camo" aria-hidden="true"></canvas>
+  <div class="bg" aria-hidden="true"></div>
 
   <main id="top">
   <div class="stage" id="stage">
@@ -86,7 +86,7 @@ description: Neuroscientist and AI advisor. Independent AI advice for public age
     </div>
 
     <p class="heard mono" id="heard">
-      <span class="grp"><span class="label">Heard on</span> Fieldcraft Survival · <a href="https://www.buzzsprout.com/815287/9089163-ep-20-dr-justin-smith-of-tactical-neuroscience" rel="noopener">The Harden Up Podcast</a></span>
+      <span class="grp"><span class="label">Heard on</span> <a href="https://open.spotify.com/episode/70cCz5TVRJzm2lhgfoago8" rel="noopener">Fieldcraft Survival</a> · <a href="https://www.buzzsprout.com/815287/9089163-ep-20-dr-justin-smith-of-tactical-neuroscience" rel="noopener">The Harden Up Podcast</a></span>
       <span class="grp"><span class="label">Host of</span> <a href="https://open.spotify.com/show/27U7AlycuIjYOCWgAEJjBr" rel="noopener">What is AI?</a> (2018 to 2019), on how AI changes people</span>
       <span class="grp"><span class="label">Worked with</span> Oracle · NY State DCJS · Boise State University</span>
     </p>
@@ -97,7 +97,7 @@ description: Neuroscientist and AI advisor. Independent AI advice for public age
     <div class="work-pin">
       <header class="work-head">
         <h2 id="work-h">Selected work</h2>
-        <p class="mono label ring-tip" aria-hidden="true">Scroll to turn</p>
+        <p class="mono label ring-tip" aria-hidden="true">Scroll or drag to turn</p>
       </header>
       <div class="ring-stage">
         <ol class="ring" id="ring">
@@ -125,10 +125,10 @@ description: Neuroscientist and AI advisor. Independent AI advice for public age
             <span class="p-k mono">Guest · Episode 20</span><span class="p-t">The Harden Up Podcast</span>
             <span class="p-d">A conversation about Tactical Neuroscience and the brain science of performing under pressure.</span>
             <span class="p-u mono">Listen ↗</span></a></li>
-          <li><div class="panel" data-motif="wave3">
-            <span class="p-k mono">Guest</span><span class="p-t">Fieldcraft Survival</span>
+          <li><a class="panel" data-motif="wave3" href="https://open.spotify.com/episode/70cCz5TVRJzm2lhgfoago8" rel="noopener">
+            <span class="p-k mono">Guest · Two episodes</span><span class="p-t">Fieldcraft Survival</span>
             <span class="p-d">Applied neuroscience for people who work in high-stress environments.</span>
-            <span class="p-u mono">Podcast</span></div></li>
+            <span class="p-u mono">Listen to part 1 ↗</span></a></li>
           <li><div class="panel" data-motif="orbit">
             <span class="p-k mono">Audiences</span><span class="p-t">Worked with</span>
             <span class="p-d">Oracle, New York State DCJS, Boise State University, public agencies and first-responder teams.</span>
@@ -149,7 +149,6 @@ description: Neuroscientist and AI advisor. Independent AI advice for public age
   </footer>
 </main>
 
-  <script src="{{ '/assets/camo.js' | relative_url }}" defer></script>
   <script src="{{ '/assets/card.js' | relative_url }}" defer></script>
   <script src="{{ '/assets/ring.js' | relative_url }}" defer></script>
 </body>

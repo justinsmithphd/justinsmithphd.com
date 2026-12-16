@@ -8,7 +8,6 @@
   const panels = items.map(li => li.firstElementChild);
   const N = items.length, STEP = 360 / N;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const canvas = document.getElementById('camo');
 
   // ---- line-art motifs, drawn once per panel (deterministic, so every visit looks the same)
   const NS = 'http://www.w3.org/2000/svg';
@@ -59,19 +58,8 @@
   }
   panels.forEach((p, i) => p.prepend(motif(p.dataset.motif || 'orbit', i + 1)));
 
-  // ---- the gentle color fade of the background as the visitor leaves the card
-  let lastF = -1;
-  function bg() {
-    if (!canvas) return;
-    const k = Math.min(1, Math.max(0, scrollY / innerHeight));
-    const f = Math.round(k * 100) / 100;
-    if (f === lastF) return; lastF = f;
-    canvas.style.filter = f ? `saturate(${1 - .8 * f}) brightness(${1 - .45 * f}) blur(${(f * 3).toFixed(1)}px)` : '';
-  }
-
   if (reduce || !CSS.supports('transform-style', 'preserve-3d')) {
     sec.classList.add('flat');
-    addEventListener('scroll', bg, { passive: true }); bg();
     return;
   }
   sec.classList.add('turning');
@@ -87,11 +75,12 @@
     range = Math.max(1, sec.offsetHeight - innerHeight);
   }
 
-  // ---- motion: the ring follows scroll position with a little inertia, then rests
-  let rot = 0, goal = 0, raf = 0, active = -1;
+  // ---- motion. Scrolling through the section turns the ring one full revolution (8 flows back into 1).
+  // Drag, swipe, the arrow buttons and arrow keys add their own turn on top, with no end in either direction.
+  let rot = 0, goal = 0, extra = 0, raf = 0, active = -1;
   const count = document.getElementById('ringCount');
-  function progress() { return Math.min(1, Math.max(0, (scrollY - top) / range)); }
-  function target() { goal = -progress() * (N - 1) * STEP; if (!raf) raf = requestAnimationFrame(tick); }
+  const scrollRot = () => -Math.min(1, Math.max(0, (scrollY - top) / range)) * 360;
+  function target() { goal = scrollRot() + extra; if (!raf) raf = requestAnimationFrame(tick); }
   function tick() {
     raf = 0;
     rot += (goal - rot) * .14;
@@ -99,9 +88,8 @@
     ring.style.transform = `translateZ(${(-R).toFixed(0)}px) rotateX(-7deg) rotateY(${rot.toFixed(2)}deg)`;
     let best = 0, bestF = -2;
     items.forEach((li, i) => {
-      let a = ((i * STEP + rot) % 360 + 540) % 360 - 180;           // -180..180, 0 = facing us
-      const f = Math.cos(a * Math.PI / 180);
-      const vis = Math.max(0, f);
+      const a = ((i * STEP + rot) % 360 + 540) % 360 - 180;           // -180..180, 0 = facing us
+      const f = Math.cos(a * Math.PI / 180), vis = Math.max(0, f);
       li.style.opacity = (.12 + .88 * Math.pow(vis, 1.6)).toFixed(3);
       li.style.filter = f > .97 ? '' : `blur(${((1 - f) * 2.4).toFixed(2)}px) grayscale(${(1 - vis).toFixed(2)})`;
       if (f > bestF) { bestF = f; best = i; }
@@ -112,20 +100,37 @@
       if (count) count.textContent = `${best + 1} of ${N}`;
     }
   }
-  // bring panel i to the front by scrolling to its spot (scroll stays the single source of truth)
-  function go(i) {
-    i = Math.max(0, Math.min(N - 1, i));
-    scrollTo({ top: top + (i / (N - 1)) * range + 1, behavior: 'smooth' });
+  // turn by whole panels and land square to the viewer
+  function step(d) {
+    const next = Math.round((goal - d * STEP) / STEP) * STEP;
+    extra = next - scrollRot(); target();
   }
-  document.getElementById('ringPrev').addEventListener('click', () => go(active - 1));
-  document.getElementById('ringNext').addEventListener('click', () => go(active + 1));
+  document.getElementById('ringPrev').addEventListener('click', () => step(-1));
+  document.getElementById('ringNext').addEventListener('click', () => step(1));
   ring.addEventListener('keydown', ev => {
-    if (ev.key === 'ArrowRight') { ev.preventDefault(); go(active + 1); }
-    if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(active - 1); }
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); }
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); }
   });
 
-  addEventListener('scroll', () => { target(); bg(); }, { passive: true });
+  // drag (mouse) and horizontal swipe (touch); vertical touch movement stays page scroll
+  const stage = ring.parentElement;
+  let dx0 = null, dy0 = 0, moved = false, horiz = null;
+  stage.addEventListener('pointerdown', ev => { dx0 = ev.clientX; dy0 = ev.clientY; moved = false; horiz = ev.pointerType === 'mouse' ? true : null; });
+  addEventListener('pointermove', ev => {
+    if (dx0 == null) return;
+    const dx = ev.clientX - dx0, dy = ev.clientY - dy0;
+    if (horiz == null && Math.hypot(dx, dy) > 6) horiz = Math.abs(dx) > Math.abs(dy);
+    if (!horiz) return;
+    if (Math.abs(dx) > 3) moved = true;
+    extra += dx * .28; dx0 = ev.clientX; dy0 = ev.clientY; target();
+  });
+  const release = () => { if (dx0 != null && moved) step(0); dx0 = null; };
+  addEventListener('pointerup', release); addEventListener('pointercancel', release);
+  stage.addEventListener('click', ev => { if (moved) { ev.preventDefault(); moved = false; } }, true);
+  stage.addEventListener('dragstart', ev => ev.preventDefault());
+
+  addEventListener('scroll', target, { passive: true });
   addEventListener('resize', () => { measure(); target(); });
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); target(); });
-  measure(); bg(); target();
+  measure(); target();
 })();
