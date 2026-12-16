@@ -1,5 +1,4 @@
-// The business card: reveal on landing, type the thesis line, flip front/back, pointer tilt,
-// and switch to a normal scrolling page when the card does not fit the screen.
+// The business card: gentle reveal, typed thesis line, flip front/back, pointer tilt.
 (() => {
   const body = document.body;
   const card = document.getElementById('card');
@@ -8,16 +7,6 @@
   const front = document.getElementById('front'), back = document.getElementById('back');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
-  const skip = () => dispatchEvent(new Event('camo:skip'));
-
-  // ---- fit: one fixed screen when the card fits, an ordinary scrolling page when it does not
-  function fit() {
-    body.classList.remove('scrolls');
-    body.classList.toggle('scrolls', stage.scrollHeight > innerHeight + 1);
-  }
-  addEventListener('resize', fit);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
-  fit();
 
   // ---- thesis typewriter (screen readers get the full sentence immediately)
   const thesis = document.getElementById('thesis');
@@ -47,33 +36,15 @@
     })();
   }
 
-  // ---- landing
+  // ---- reveal: the card settles in once the fonts are ready (no intro to wait through)
   let shown = false;
   function reveal() {
     if (shown) return; shown = true;
-    body.classList.remove('intro');
-    try { sessionStorage.setItem('js-landed', '1'); } catch (_) {}
-    setTimeout(type, reduce ? 0 : 450);
-    setTimeout(hint, 4200);
+    requestAnimationFrame(() => body.classList.remove('intro'));
+    setTimeout(type, reduce ? 0 : 700);
   }
-  addEventListener('camo:landed', reveal);
-  document.getElementById('skip').addEventListener('click', skip);
-  addEventListener('pointerdown', ev => { if (body.classList.contains('intro') && !ev.target.closest('.skip')) skip(); });
-  addEventListener('keydown', ev => { if (body.classList.contains('intro') && (ev.key === 'Enter' || ev.key === 'Escape' || ev.key === 'Tab')) skip(); });
-  let seen = false; try { seen = sessionStorage.getItem('js-landed') === '1'; } catch (_) {}
-  if (seen) skip();                                   // second visit this session: straight to the card
-  setTimeout(reveal, reduce ? 4500 : 7000);           // safety net (no WebGL, background tab)
-  if (!window.WebGLRenderingContext) reveal();
-
-  // ---- one-time hint about the flight controls
-  function hint() {
-    const h = document.getElementById('hint');
-    if (!h || body.classList.contains('scrolls')) return;
-    if (matchMedia('(pointer: coarse)').matches) h.textContent = 'swipe down to leave orbit';
-    h.classList.add('on');
-    addEventListener('camo:scrolled', () => h.classList.remove('on'), { once: true });
-    setTimeout(() => h.classList.remove('on'), 6000);
-  }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(reveal);
+  setTimeout(reveal, 1200);                           // safety net if fonts stall
 
   // ---- flip
   let busy = 0;
@@ -83,7 +54,7 @@
     front.inert = toBack; back.inert = !toBack;
     front.setAttribute('aria-hidden', toBack); back.setAttribute('aria-hidden', !toBack);
     const h = (toBack ? back : front).querySelector('[tabindex="-1"]');
-    if (!quiet && body.classList.contains('scrolls')) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    if (!quiet && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     if (!quiet) setTimeout(() => h && h.focus({ preventScroll: true }), reduce ? 0 : 450);
   }
   setFace(false, true);

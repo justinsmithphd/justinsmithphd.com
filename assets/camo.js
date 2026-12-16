@@ -174,48 +174,9 @@
   addEventListener('touchmove', e => mv(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
 
   const S = new Float32Array(12);
-  // ---- flight: e in [0,1], 0 = deep space, 1 = landed. Altitude is exponential in e,
-  // so every scroll notch / second covers the same *ratio* of distance (feels like constant speed).
-  const APPROACH = 3.4, H_FAR = 500, H_LAND = 3;
-  const altitude = e => H_LAND * Math.pow(H_FAR / H_LAND, 1 - e);
-  let e = reduce ? .3 : 0, target = 1, introDone = false, landed = false, fading = false;
-  const smooth = x => x * x * (3 - 2 * x);
-
-  function setAloft(a) { document.body.classList.toggle('aloft', a); }
-  function land() { if (!landed) { landed = true; dispatchEvent(new Event('camo:landed')); } }
-
-  // scroll up = climb back to orbit, scroll down = descend
-  // When the card is taller than the screen, card.js adds body.scrolls and the page scrolls normally.
-  const flying = () => !document.body.classList.contains('scrolls');
-  addEventListener('wheel', ev => {
-    if (!flying()) return;
-    ev.preventDefault();
-    introDone = true;
-    const dy = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaY;
-    target = Math.min(1, Math.max(0, target + dy * 0.0006));
-    dispatchEvent(new Event('camo:scrolled'));
-  }, { passive: false });
-  // touch: drag down climbs, drag up descends (same direction as a scroll)
-  let ty = null;
-  addEventListener('touchstart', ev => { ty = ev.touches[0].clientY; }, { passive: true });
-  addEventListener('touchmove', ev => {
-    if (ty == null || !flying()) return;
-    const y = ev.touches[0].clientY;
-    introDone = true;
-    target = Math.min(1, Math.max(0, target - (y - ty) * 0.0025)); ty = y;
-    dispatchEvent(new Event('camo:scrolled'));
-  }, { passive: true });
-  // skip / fast-forward the approach (Skip button, click, return visit)
-  addEventListener('camo:skip', () => {
-    if (introDone) return;
-    introDone = true; target = 1;
-    if (reduce) { e = 1; canvas.style.opacity = '1'; } else e = Math.max(e, .45);
-  });
-  addEventListener('keydown', ev => {
-    if (!flying()) return;
-    if (ev.key === 'ArrowUp' || ev.key === 'PageUp') { introDone = true; target = Math.max(0, target - .15); }
-    if (ev.key === 'ArrowDown' || ev.key === 'PageDown' || ev.key === ' ') { introDone = true; target = Math.min(1, target + .15); }
-  });
+  // Always on the ground: no flight. The canvas fades in once (#camo.on in site.css).
+  const H_LAND = 3;
+  requestAnimationFrame(() => canvas.classList.add('on'));
 
   let t0 = performance.now(), last = t0;
   function frame(now) {
@@ -232,27 +193,12 @@
     S[9] = follow.x; S[10] = follow.y; S[11] = 1;
     gl.uniform2f(uR, canvas.width, canvas.height);
     gl.uniform1f(uT, 40 + t);
-    if (!introDone && reduce) {
-      // Reduce Motion: no zoom. Hold on the planet, then fade to black and back up on the surface.
-      if (t > 2.2 && !fading) {
-        fading = true;
-        canvas.style.transition = 'opacity .7s ease';
-        canvas.style.opacity = '0';
-        setTimeout(() => { e = 1; target = 1; introDone = true; canvas.style.opacity = '1'; }, 750);
-      }
-    } else if (!introDone) {
-      e = smooth(Math.min(Math.max((t - .4) / APPROACH, 0), 1));
-      if (e >= 1) introDone = true;
-    } else {
-      e += (target - e) * (1 - Math.exp(-dt * (reduce ? 12 : 3.2)));
-    }
-    gl.uniform1f(uH, altitude(e));
-    gl.uniform1f(uE, e);
-    if (e >= .97) land();
-    setAloft(e < .93);
+    gl.uniform1f(uH, H_LAND);
+    gl.uniform1f(uE, 1);
     gl.uniform3fv(uS, S);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    requestAnimationFrame(frame);
+    if (!reduce) requestAnimationFrame(frame);       // Reduce Motion: one still frame, redrawn on resize
   }
+  if (reduce) addEventListener('resize', () => requestAnimationFrame(frame));
   requestAnimationFrame(frame);
 })();

@@ -44,9 +44,8 @@ a:hover { text-decoration-color: var(--fg); }
 /* ---------- background ---------- */
 #camo { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
 
-/* The home screen is a single, non-scrolling card when it fits (the scroll gesture flies the camera).
-   When it does not fit (small phones, zoomed text), card.js adds .scrolls and the page scrolls normally. */
-body.home-page:not(.scrolls) { overflow: hidden; overscroll-behavior: none; height: 100%; }
+#camo { opacity: 0; transition: opacity 1.6s ease; }
+#camo.on { opacity: 1; }
 
 .stage {
   position: relative; z-index: 1;
@@ -168,35 +167,18 @@ body.home-page:not(.scrolls) { overflow: hidden; overscroll-behavior: none; heig
   text-shadow: 0 1px 8px rgba(0,0,0,.8); transition: opacity .9s ease .2s; }
 .heard .label { margin-right: .35rem; font-size: .68rem; }
 .heard { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1.8rem; }
+.heard a { color: inherit; text-decoration-color: rgba(236,228,214,.35); }
 [tabindex="-1"]:focus { outline: none; }
 
-/* ---------- intro states ---------- */
-.skip {
-  position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 3;
-  font: 600 .75rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
-  color: rgba(236,228,214,.7); background: rgba(10,9,7,.5); border: 1px solid var(--faint);
-  padding: .65rem .9rem; border-radius: 999px; cursor: pointer;
-  transition: opacity .5s ease;
-}
-.skip:hover { color: var(--fg); }
-body:not(.intro) .skip { opacity: 0; pointer-events: none; }
-
-body.intro .card, body.aloft .card { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(4px); pointer-events: none; }
-body.intro .heard, body.aloft .heard { opacity: 0; }
+/* ---------- reveal ---------- */
+body.intro .card { opacity: 0; transform: translateY(14px) scale(.985); filter: blur(4px); pointer-events: none; }
+body.intro .heard { opacity: 0; }
 /* staggered reveal of the front's contents on landing */
 .front > * { transition: opacity .8s ease, transform .8s var(--ease); }
 body.intro .front > * { opacity: 0; transform: translateY(8px); }
 .front > :nth-child(2) { transition-delay: .08s; } .front > :nth-child(3) { transition-delay: .16s; }
 .front > :nth-child(4) { transition-delay: .24s; } .front > :nth-child(5) { transition-delay: .36s; }
 .front > :nth-child(6) { transition-delay: .48s; }
-
-.hint {
-  position: fixed; left: 0; right: 0; bottom: 1.4rem; z-index: 1;
-  text-align: center; font-size: .8rem; color: rgba(236, 228, 214, .55);
-  opacity: 0; transition: opacity 1.2s ease; pointer-events: none;
-}
-.hint.on { opacity: 1; }
-body.scrolls .hint { display: none; }
 
 .cursor {
   display: inline-block; width: .08em; height: .95em; margin-left: 2px; vertical-align: -.1em;
@@ -230,7 +212,7 @@ body.scrolls .hint { display: none; }
 .page footer { margin-top: 4rem; color: var(--dim); font-size: .9rem; }
 
 @media print {
-  #camo, .skip, .hint, .card-foot, .back-foot .btn { display: none !important; }
+  #camo, .card-foot, .back-foot .btn { display: none !important; }
   body { overflow: visible !important; background: #fff; color: #000; }
   .face { position: static; transform: none !important; backdrop-filter: none; background: #fff; color: #000; border-color: #999; margin-bottom: 1rem; }
   .card-inner { display: block; transform: none !important; }
