@@ -15,7 +15,7 @@
   const FS = `
   #extension GL_OES_standard_derivatives : enable
   precision highp float;
-  uniform vec2 R; uniform float T, S, D; uniform vec2 M; uniform float MS; uniform sampler2D H; uniform vec2 HS;
+  uniform vec2 R; uniform float T, S, D; uniform vec3 PA, IN; uniform vec2 M; uniform float MS; uniform sampler2D H; uniform vec2 HS;
 
   float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
   float noise(vec2 p){ vec2 i=floor(p), f=fract(p), u=f*f*(3.-2.*f);
@@ -59,9 +59,7 @@
     float major = 1. - step(.5, mod(floor(v + .5), 5.));   // every fifth line
     float a = line * mix(.16, .34, major);
 
-    vec3 paper = vec3(.914,.910,.894);
-    vec3 ink = vec3(.08,.08,.075);
-    vec3 col = mix(paper, ink, a * D);
+    vec3 col = mix(PA, IN, a * D);                     // paper and ink follow the sun (assets/sky.js)
     col += (h1(gl_FragCoord.xy + fract(T)*91.) - .5) * .012;   // paper grain
     gl_FragColor = vec4(col, 1.);
   }`;
@@ -79,7 +77,7 @@
     gl.bindAttribLocation(prog, 0, 'p'); gl.linkProgram(prog); gl.useProgram(prog);
   } catch (e) { canvas.remove(); return; }
   const U = n => gl.getUniformLocation(prog, n);
-  const uR = U('R'), uT = U('T'), uS = U('S'), uD = U('D'), uM = U('M'), uMS = U('MS');
+  const uR = U('R'), uT = U('T'), uS = U('S'), uD = U('D'), uM = U('M'), uMS = U('MS'), uPA = U('PA'), uIN = U('IN');
 
   const uH = U('H'), uHS = U('HS');
   const tex = gl.createTexture(); let texOK = false, HSx = 1, HSy = 1;
@@ -131,17 +129,19 @@
     gl.uniform2f(uR, canvas.width, canvas.height);
     gl.uniform1f(uT, reduce ? 30 : 30 + t);
     gl.uniform1f(uS, scs / vh * .05);                                   // terrain slides slowly as you scroll
-    gl.uniform1f(uD, 1 - .45 * Math.min(1, scs / vh));                  // lines recede behind the ring
+    gl.uniform1f(uD, (1 - .45 * Math.min(1, scs / vh)) * (1 - .25 * (1 - ((window.boiseSky || {}).day ?? 1))));   // softer lines after dark                  // lines recede behind the ring
     gl.uniform2f(uM, cur.x * canvas.width, cur.y * canvas.height);
     gl.uniform1f(uMS, reduce ? 0 : cur.s);
     gl.uniform2f(uHS, HSx, HSy);
+    const sky = window.boiseSky || { paper: [.914, .910, .894], ink: [.08, .08, .075] };
+    gl.uniform3fv(uPA, sky.paper); gl.uniform3fv(uIN, sky.ink);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     place(reduce ? 30 : 30 + t, scs / vh * .05);
   }
 
   // ---- place names and scale bar follow the same transform as the shader
   const B = { n: 43.745, s: 43.585, w: -116.29, e: -116.05 };
-  const KM_W = (B.e - B.w) * Math.cos(43.665 * Math.PI / 180) * 111.32;   // map width in km
+  const MI_W = (B.e - B.w) * Math.cos(43.665 * Math.PI / 180) * 111.32 / 1.609344;   // map width in miles
   const box = document.getElementById('mapLabels'), bar = document.getElementById('scaleBar');
   const marks = box ? [...box.children].map(el => {
     const [lat, lon] = el.dataset.ll.split(',').map(Number);
@@ -158,13 +158,12 @@
       m.el.style.transform = `translate(${(ux * W).toFixed(1)}px, ${((1 - uy) * Hh - 9).toFixed(1)}px)`;
     }
     if (bar) {
-      const pxPerKm = W * 1.3 / kx / KM_W;
-      bar.style.width = Math.round(pxPerKm) + 'px';
+      bar.style.width = Math.round(W * 1.3 / kx / MI_W) + 'px';   // one mile
     }
     if (!placed && box) { placed = true; box.classList.add('on'); }
   }
   function frame(now) { if (!visible) return; if (texOK) draw(now); requestAnimationFrame(frame); }
 
-  if (reduce) addEventListener('resize', () => texOK && draw(performance.now()));
+  if (reduce) { addEventListener('resize', () => texOK && draw(performance.now())); setInterval(() => texOK && draw(performance.now()), 60000); }
   else requestAnimationFrame(frame);
 })();

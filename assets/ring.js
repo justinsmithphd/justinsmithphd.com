@@ -4,7 +4,8 @@
   const ring = document.getElementById('ring');
   const sec = document.getElementById('work');
   if (!ring || !sec) return;
-  const items = [...ring.children];
+  const fig = ring.querySelector('.fig');                 // the speaker, standing inside the ring
+  const items = [...ring.children].filter(li => li !== fig);
   const panels = items.map(li => li.firstElementChild);
   const N = items.length, STEP = 360 / N;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,6 +87,8 @@
     rot += (goal - rot) * .14;
     if (Math.abs(goal - rot) < .02) rot = goal; else raf = requestAnimationFrame(tick);
     ring.style.transform = `translateZ(${(-R).toFixed(0)}px) rotateX(-7deg) rotateY(${rot.toFixed(2)}deg)`;
+    // the figure keeps facing the visitor, turning a few degrees with the ring so it reads as an object in the room
+    if (fig) fig.style.transform = `rotateY(${(-rot + Math.sin(rot * Math.PI / 90) * 14).toFixed(2)}deg)`;
     let best = 0, bestF = -2;
     items.forEach((li, i) => {
       const a = ((i * STEP + rot) % 360 + 540) % 360 - 180;           // -180..180, 0 = facing us
