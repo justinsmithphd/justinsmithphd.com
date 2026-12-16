@@ -161,11 +161,12 @@ a:hover { text-decoration-color: var(--signal); }
 
 /* ---------- selected work ---------- */
 .work { position: relative; z-index: 1; }
-.work.turning { height: 640vh; }
+.work.turning { height: 360vh; }   /* one revolution of five panels */
 .work-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column;
   align-items: center; justify-content: center; overflow: hidden; padding: 70px 16px 24px; }
 .work-head { position: relative; z-index: 2; width: min(72rem, 100%); display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 8px; }
 .work-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(3rem, 7vw, 5.8rem); line-height: .92; letter-spacing: -.015em; }
+.work-head .ch { display: block; font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: .08em; color: var(--signal); margin-bottom: 10px; }
 .work-head sup { font-family: var(--sans); font-size: .28em; font-weight: 500; vertical-align: top; position: relative; top: .35em; color: var(--muted); letter-spacing: 0; }
 .ring-tip { margin: 0; color: var(--muted); font-size: 15px; }
 
@@ -194,23 +195,22 @@ a:hover { text-decoration-color: var(--signal); }
 a.panel:hover .p-u { color: var(--signal); }
 .ring > li.front .panel { box-shadow: 0 1px 1px rgba(0,0,0,.15), 0 30px 60px -24px rgba(0,0,0,.5); }
 
-/* the speaker inside the ring: a faceless line relief made from a stage photo (no facial detail is kept) */
-.work.turning .ring > li.fig { inset: auto auto calc(var(--pw) * -.1) 50%; width: calc(var(--pw) * 1.3); margin-left: calc(var(--pw) * -.65);
-  pointer-events: none; will-change: transform; }
-.fig-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.fig-svg path { fill: var(--paper); stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.work:not(.turning) .ring > li.fig { display: none; }
-
 .ring-nav { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 16px; font-variant-numeric: tabular-nums; }
 .btn.round { width: 48px; padding: 0; }
 .btn.round:hover { background: var(--ink); color: var(--paper); }
-#ringCount { min-width: 4.5em; text-align: center; color: var(--muted); }
+.ring-count { min-width: 4.5em; text-align: center; color: var(--muted); }
 
 .work.flat .work-pin { position: static; height: auto; padding: 96px 20px 48px; }
 .work.flat .ring-stage { height: auto; perspective: none; }
 .work.flat .ring, .work:not(.turning):not(.flat) .ring { width: min(72rem, 100%); height: auto; display: grid; gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .work.flat .ring-nav, .work.flat .ring-tip { display: none; }
+
+/* ---------- bridge between the two rings ---------- */
+.bridge { position: relative; z-index: 1; width: min(72rem, calc(100% - 40px)); margin: 0 auto; padding: 18vh 0 20vh;
+  display: grid; gap: 4vh; font-family: var(--serif); font-weight: 400; line-height: 1; letter-spacing: -.015em; }
+.bridge p { margin: 0; font-size: clamp(2.2rem, 5.4vw, 4.8rem); max-width: 16ch; }
+.bridge-b { justify-self: end; text-align: right; max-width: 18ch !important; }
 
 /* ---------- footer ---------- */
 .site-foot { position: relative; z-index: 1; background: #141413; color: #e9e8e4; padding: 72px 24px 28px;
@@ -256,7 +256,6 @@ body.intro .front > * { opacity: 0; transform: translateY(8px); }
   .map-labels { display: none; }
   .ring-stage { --pw: 86vw; height: calc(var(--pw) * 1.78); }
   .ring { height: calc(var(--pw) * 1.42); }
-  .work.turning .ring > li.fig { width: calc(var(--pw) * 1.05); margin-left: calc(var(--pw) * -.525); }
   .p-t { font-size: 1.75rem; }
   .p-q { font-size: 1.12rem; }
   .ring-tip { display: none; }

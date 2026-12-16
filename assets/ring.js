@@ -1,15 +1,9 @@
-// "Selected work": a ring of panels that turns only as the visitor scrolls, and stops when they stop.
+// "Selected work": each .work section holds a ring of panels that turns as the visitor scrolls
+// through it, and stops when they stop. Two rings of five: Advisory, then Speaking and media.
 // Panels facing away fall out of focus (depth of field). Reduce Motion gets a plain grid.
 (() => {
-  const ring = document.getElementById('ring');
-  const sec = document.getElementById('work');
-  if (!ring || !sec) return;
-  const fig = ring.querySelector('.fig');                 // the speaker, standing inside the ring
-  const items = [...ring.children].filter(li => li !== fig);
-  const panels = items.map(li => li.firstElementChild);
-  const N = items.length, STEP = 360 / N;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  const flat = reduce || !CSS.supports('transform-style', 'preserve-3d');
   // ---- line-art motifs, drawn once per panel (deterministic, so every visit looks the same)
   const NS = 'http://www.w3.org/2000/svg';
   function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
@@ -57,83 +51,89 @@
     }
     return svg;
   }
-  panels.forEach((p, i) => { if (p.dataset.motif && p.dataset.motif !== 'none') p.prepend(motif(p.dataset.motif, i + 1)); });
 
-  if (reduce || !CSS.supports('transform-style', 'preserve-3d')) {
-    sec.classList.add('flat');
-    return;
-  }
-  sec.classList.add('turning');
+  let seed = 0;
+  document.querySelectorAll('.work').forEach(sec => {
+    const ring = sec.querySelector('.ring');
+    if (!ring) return;
+    const items = [...ring.children];
+    const panels = items.map(li => li.firstElementChild);
+    panels.forEach(p => { seed++; if (p.dataset.motif && p.dataset.motif !== 'none') p.prepend(motif(p.dataset.motif, seed)); });
+    if (flat) { sec.classList.add('flat'); return; }
+    sec.classList.add('turning');
+    spin(sec, ring, items, panels);
+  });
 
-  // ---- geometry
-  let R = 0, top = 0, range = 1;
-  function measure() {
-    const w = panels[0].offsetWidth;
-    R = (w / 2) / Math.tan(Math.PI / N) * 1.12;
-    ring.style.setProperty('--R', R.toFixed(0) + 'px');
-    items.forEach((li, i) => { li.style.transform = `rotateY(${i * STEP}deg) translateZ(${R.toFixed(0)}px)`; });
-    top = sec.getBoundingClientRect().top + scrollY;
-    range = Math.max(1, sec.offsetHeight - innerHeight);
-  }
+  function spin(sec, ring, items, panels) {
+    const N = items.length, STEP = 360 / N;
 
-  // ---- motion. Scrolling through the section turns the ring one full revolution (8 flows back into 1).
-  // Drag, swipe, the arrow buttons and arrow keys add their own turn on top, with no end in either direction.
-  let rot = 0, goal = 0, extra = 0, raf = 0, active = -1;
-  const count = document.getElementById('ringCount');
-  const scrollRot = () => -Math.min(1, Math.max(0, (scrollY - top) / range)) * 360;
-  function target() { goal = scrollRot() + extra; if (!raf) raf = requestAnimationFrame(tick); }
-  function tick() {
-    raf = 0;
-    rot += (goal - rot) * .14;
-    if (Math.abs(goal - rot) < .02) rot = goal; else raf = requestAnimationFrame(tick);
-    ring.style.transform = `translateZ(${(-R).toFixed(0)}px) rotateX(-7deg) rotateY(${rot.toFixed(2)}deg)`;
-    // the figure keeps facing the visitor, turning a few degrees with the ring so it reads as an object in the room
-    if (fig) fig.style.transform = `rotateY(${(-rot + Math.sin(rot * Math.PI / 90) * 14).toFixed(2)}deg)`;
-    let best = 0, bestF = -2;
-    items.forEach((li, i) => {
-      const a = ((i * STEP + rot) % 360 + 540) % 360 - 180;           // -180..180, 0 = facing us
-      const f = Math.cos(a * Math.PI / 180), vis = Math.max(0, f);
-      li.style.opacity = (.12 + .88 * Math.pow(vis, 1.6)).toFixed(3);
-      li.style.filter = f > .97 ? '' : `blur(${((1 - f) * 2.4).toFixed(2)}px) grayscale(${(1 - vis).toFixed(2)})`;
-      if (f > bestF) { bestF = f; best = i; }
-    });
-    if (best !== active) {
-      active = best;
-      items.forEach((li, i) => { li.classList.toggle('front', i === best); panels[i].tabIndex = i === best ? 0 : -1; });
-      if (count) count.textContent = `${String(best + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+    // ---- geometry. Few panels make a tight polygon, so keep a minimum radius that leaves air between them.
+    let R = 0, top = 0, range = 1;
+    function measure() {
+      const w = panels[0].offsetWidth;
+      R = Math.max((w / 2) / Math.tan(Math.PI / N) * 1.12, w * 1.02);
+      items.forEach((li, i) => { li.style.transform = `rotateY(${i * STEP}deg) translateZ(${R.toFixed(0)}px)`; });
+      top = sec.getBoundingClientRect().top + scrollY;
+      range = Math.max(1, sec.offsetHeight - innerHeight);
     }
-  }
-  // turn by whole panels and land square to the viewer
-  function step(d) {
-    const next = Math.round((goal - d * STEP) / STEP) * STEP;
-    extra = next - scrollRot(); target();
-  }
-  document.getElementById('ringPrev').addEventListener('click', () => step(-1));
-  document.getElementById('ringNext').addEventListener('click', () => step(1));
-  ring.addEventListener('keydown', ev => {
-    if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); }
-    if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); }
-  });
 
-  // drag (mouse) and horizontal swipe (touch); vertical touch movement stays page scroll
-  const stage = ring.parentElement;
-  let dx0 = null, dy0 = 0, moved = false, horiz = null;
-  stage.addEventListener('pointerdown', ev => { dx0 = ev.clientX; dy0 = ev.clientY; moved = false; horiz = ev.pointerType === 'mouse' ? true : null; });
-  addEventListener('pointermove', ev => {
-    if (dx0 == null) return;
-    const dx = ev.clientX - dx0, dy = ev.clientY - dy0;
-    if (horiz == null && Math.hypot(dx, dy) > 6) horiz = Math.abs(dx) > Math.abs(dy);
-    if (!horiz) return;
-    if (Math.abs(dx) > 3) moved = true;
-    extra += dx * .28; dx0 = ev.clientX; dy0 = ev.clientY; target();
-  });
-  const release = () => { if (dx0 != null && moved) step(0); dx0 = null; };
-  addEventListener('pointerup', release); addEventListener('pointercancel', release);
-  stage.addEventListener('click', ev => { if (moved) { ev.preventDefault(); moved = false; } }, true);
-  stage.addEventListener('dragstart', ev => ev.preventDefault());
+    // ---- motion. Scrolling through the section turns the ring one full revolution (the last panel flows back into the first).
+    // Drag, swipe, the arrow buttons and arrow keys add their own turn on top, with no end in either direction.
+    let rot = 0, goal = 0, extra = 0, raf = 0, active = -1;
+    const count = sec.querySelector('.ring-count');
+    const scrollRot = () => -Math.min(1, Math.max(0, (scrollY - top) / range)) * 360;
+    function target() { goal = scrollRot() + extra; if (!raf) raf = requestAnimationFrame(tick); }
+    function tick() {
+      raf = 0;
+      rot += (goal - rot) * .14;
+      if (Math.abs(goal - rot) < .02) rot = goal; else raf = requestAnimationFrame(tick);
+      ring.style.transform = `translateZ(${(-R).toFixed(0)}px) rotateX(-7deg) rotateY(${rot.toFixed(2)}deg)`;
+      let best = 0, bestF = -2;
+      items.forEach((li, i) => {
+        const a = ((i * STEP + rot) % 360 + 540) % 360 - 180;           // -180..180, 0 = facing us
+        const f = Math.cos(a * Math.PI / 180), vis = Math.max(0, f);
+        li.style.opacity = (.12 + .88 * Math.pow(vis, 1.6)).toFixed(3);
+        li.style.filter = f > .97 ? '' : `blur(${((1 - f) * 2.4).toFixed(2)}px) grayscale(${(1 - vis).toFixed(2)})`;
+        if (f > bestF) { bestF = f; best = i; }
+      });
+      if (best !== active) {
+        active = best;
+        items.forEach((li, i) => { li.classList.toggle('front', i === best); panels[i].tabIndex = i === best ? 0 : -1; });
+        if (count) count.textContent = `${String(best + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
+      }
+    }
+    // turn by whole panels and land square to the viewer
+    function step(d) {
+      const next = Math.round((goal - d * STEP) / STEP) * STEP;
+      extra = next - scrollRot(); target();
+    }
+    sec.querySelector('[data-ring="prev"]').addEventListener('click', () => step(-1));
+    sec.querySelector('[data-ring="next"]').addEventListener('click', () => step(1));
+    ring.addEventListener('keydown', ev => {
+      if (ev.key === 'ArrowRight') { ev.preventDefault(); step(1); }
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); step(-1); }
+    });
 
-  addEventListener('scroll', target, { passive: true });
-  addEventListener('resize', () => { measure(); target(); });
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); target(); });
-  measure(); target();
+    // drag (mouse) and horizontal swipe (touch); vertical touch movement stays page scroll
+    const stage = ring.parentElement;
+    let dx0 = null, dy0 = 0, moved = false, horiz = null;
+    stage.addEventListener('pointerdown', ev => { dx0 = ev.clientX; dy0 = ev.clientY; moved = false; horiz = ev.pointerType === 'mouse' ? true : null; });
+    addEventListener('pointermove', ev => {
+      if (dx0 == null) return;
+      const dx = ev.clientX - dx0, dy = ev.clientY - dy0;
+      if (horiz == null && Math.hypot(dx, dy) > 6) horiz = Math.abs(dx) > Math.abs(dy);
+      if (!horiz) return;
+      if (Math.abs(dx) > 3) moved = true;
+      extra += dx * .28; dx0 = ev.clientX; dy0 = ev.clientY; target();
+    });
+    const release = () => { if (dx0 != null && moved) step(0); dx0 = null; };
+    addEventListener('pointerup', release); addEventListener('pointercancel', release);
+    stage.addEventListener('click', ev => { if (moved) { ev.preventDefault(); moved = false; } }, true);
+    stage.addEventListener('dragstart', ev => ev.preventDefault());
+
+    addEventListener('scroll', target, { passive: true });
+    addEventListener('resize', () => { measure(); target(); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); target(); });
+    measure(); target();
+  }
 })();
