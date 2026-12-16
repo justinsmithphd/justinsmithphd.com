@@ -10,158 +10,170 @@ description: Neuroscientist and two-time CTO. I help leaders make better decisio
 <body class="home-page intro">
   <div class="bg" aria-hidden="true"></div>
   <canvas id="topo" aria-hidden="true" data-src="{{ '/assets/boise-foothills.png' | relative_url }}"></canvas>
+  <div class="map-labels" id="mapLabels" aria-hidden="true">
+    <span data-ll="43.6150,-116.2023">Downtown Boise</span>
+    <span data-ll="43.6345,-116.2023">Camel’s Back</span>
+    <span data-ll="43.6556,-116.1722">Hulls Gulch</span>
+    <span data-ll="43.6290,-116.1650">Military Reserve</span>
+    <span data-ll="43.6031,-116.1503">Table Rock</span>
+    <span data-ll="43.7050,-116.1200" class="big">Boise Front</span>
+  </div>
+  <div class="map-key" id="mapKey" aria-hidden="true">
+    <span class="north">N</span>
+    <span class="scale"><i id="scaleBar"></i>1 km</span>
+    <span>Boise Foothills, 43.61°N 116.20°W</span>
+  </div>
 
-  <main id="top">
+  <header class="nav">
+    <a class="nav-name" href="#top">Justin Smith, PhD</a>
+    <span class="nav-time" id="clock">Boise, Idaho</span>
+    <nav class="nav-links" aria-label="Site">
+      <a href="#work">Work</a>
+      <a href="#contact">Contact</a>
+      <a class="pill" href="https://advancedanalyticsgroup.org/" rel="noopener">Talk to AAG</a>
+    </nav>
+  </header>
+
+<main id="top">
   <div class="stage" id="stage">
     <div class="card" id="card">
       <div class="card-inner" id="cardInner">
 
-        <!-- FRONT: who, and the two doors -->
         <section class="face front" id="front" aria-labelledby="name">
-          <header class="card-top">
-            <span class="mono label">Neuroscience · AI · Decisions</span>
-            <span class="mono label coords" aria-hidden="true">43.61°N 116.20°W</span>
-          </header>
-
-          <h1 id="name" class="name" tabindex="-1">Justin Smith<span class="phd">, PhD</span></h1>
-          <p class="role mono">Neuroscientist. Two-time CTO.</p>
-
+          <div class="card-top">
+            <span>Neuroscientist. Two-time CTO.</span>
+            <span>Boise, Idaho</span>
+          </div>
+          <h1 id="name" class="name" tabindex="-1">Justin Smith, PhD</h1>
           <p class="thesis" id="thesis">I help leaders make better decisions about AI and under pressure.</p>
           <p class="bio">AI strategy and performance under stress, for executives and for the people who work where lives are on the line.</p>
 
           <nav class="doors" aria-label="Ways to work with me">
             <a class="door lead" href="https://advancedanalyticsgroup.org/" rel="noopener">
-              <span class="door-k mono">AI advisory · Start here</span>
+              <span class="door-k">AI advisory</span>
               <span class="door-t">AI decisions you can defend</span>
               <span class="door-d">Independent AI strategy, audits and vendor reviews for public agencies and regulated organizations.</span>
-              <span class="door-u mono">Talk to AAG <span aria-hidden="true">↗</span></span>
+              <span class="door-a" aria-hidden="true">↗</span>
             </a>
             <a class="door" href="https://tacticalneuro.com/" rel="noopener">
-              <span class="door-k mono">Speaking & training</span>
+              <span class="door-k">Speaking and training</span>
               <span class="door-t">Decisions under stress</span>
               <span class="door-d">Keynotes and workshops that turn brain science into training for law enforcement, fire and EMS.</span>
-              <span class="door-u mono">tacticalneuro.com <span aria-hidden="true">↗</span></span>
+              <span class="door-a" aria-hidden="true">↗</span>
             </a>
           </nav>
 
-          <footer class="card-foot">
-            <button class="btn primary" type="button" data-flip aria-controls="back">Get in touch <span aria-hidden="true">↻</span></button>
+          <div class="card-foot">
+            <button class="btn primary" type="button" data-flip aria-controls="back">Get in touch</button>
             <a class="btn" href="{{ '/assets/justin-smith.vcf' | relative_url }}" download>Save contact</a>
-          </footer>
+          </div>
         </section>
 
-        <!-- BACK: contact -->
         <section class="face back" id="back" aria-labelledby="talk">
-          <header class="card-top">
-            <span class="mono label">Contact</span>
-            <button class="mono label linkish" type="button" data-flip aria-controls="front">↺ Turn over</button>
-          </header>
-
-          <h2 id="talk" class="name small" tabindex="-1">Let’s talk.</h2>
-          <p class="role mono">Heard me on a podcast? Start here.</p>
-
-          <ul class="contact">
-            <li>
-              <span class="mono label">AI advisory</span>
-              <a href="mailto:contact@advancedanalyticsgroup.org?subject=Hello%20from%20justinsmithphd.com">contact@advancedanalyticsgroup.org</a>
-            </li>
-            <li>
-              <span class="mono label">Speaking & training</span>
-              <a href="https://tacticalneuro.com/pages/contact" rel="noopener">Booking request at tacticalneuro.com</a>
-            </li>
-            <li>
-              <span class="mono label">LinkedIn</span>
-              <a href="https://www.linkedin.com/in/justinsmithphd/" rel="noopener">linkedin.com/in/justinsmithphd</a>
-            </li>
-            <li>
-              <span class="mono label">Based in</span>
-              <span>Boise, Idaho. Working everywhere.</span>
-            </li>
-          </ul>
-
+          <div class="card-top">
+            <span>Contact</span>
+            <button class="linkish" type="button" data-flip aria-controls="front">Turn the card over</button>
+          </div>
+          <h2 id="talk" class="name" tabindex="-1">Let’s talk.</h2>
+          <p class="bio">Heard me on a podcast? Start here.</p>
+          <dl class="contact">
+            <div><dt>AI advisory</dt><dd><a href="mailto:contact@advancedanalyticsgroup.org?subject=Hello%20from%20justinsmithphd.com">contact@advancedanalyticsgroup.org</a></dd></div>
+            <div><dt>Speaking and training</dt><dd><a href="https://tacticalneuro.com/pages/contact" rel="noopener">Booking request at tacticalneuro.com</a></dd></div>
+            <div><dt>LinkedIn</dt><dd><a href="https://www.linkedin.com/in/justinsmithphd/" rel="noopener">linkedin.com/in/justinsmithphd</a></dd></div>
+          </dl>
           <div class="back-foot">
             <a class="btn primary" href="{{ '/assets/justin-smith.vcf' | relative_url }}" download>Save contact to phone</a>
             <figure class="qr">
-              <img src="{{ '/assets/qr.svg' | relative_url }}" width="84" height="84" alt="QR code linking to justinsmithphd.com">
-              <figcaption class="mono">Share this card</figcaption>
+              <img src="{{ '/assets/qr.svg' | relative_url }}" width="76" height="76" alt="QR code linking to justinsmithphd.com">
+              <figcaption>Scan to share</figcaption>
             </figure>
           </div>
         </section>
 
       </div>
     </div>
-
-    <p class="heard mono" id="heard">
-      <span class="grp"><span class="label">Heard on</span> <a href="https://open.spotify.com/episode/70cCz5TVRJzm2lhgfoago8" rel="noopener">Fieldcraft Survival</a> · <a href="https://www.buzzsprout.com/815287/9089163-ep-20-dr-justin-smith-of-tactical-neuroscience" rel="noopener">The Harden Up Podcast</a></span>
-      <span class="grp"><span class="label">Host of</span> <a href="https://open.spotify.com/show/27U7AlycuIjYOCWgAEJjBr" rel="noopener">What is AI?</a> (2018 to 2019), on how AI changes people</span>
-      <span class="grp"><span class="label">Worked with</span> Accura Outdoors · Ohio State University · Oracle · NY State DCJS · Boise State University</span>
-    </p>
-    <a class="cue mono" href="#work">Selected work <span aria-hidden="true">↓</span></a>
   </div>
+
+  <section class="proof" aria-label="Podcasts and clients">
+    <div class="marquee"><div class="track" id="track">
+      <span><b>Heard on</b> <a href="https://open.spotify.com/episode/70cCz5TVRJzm2lhgfoago8" rel="noopener">Fieldcraft Survival</a></span>
+      <span><a href="https://www.buzzsprout.com/815287/9089163-ep-20-dr-justin-smith-of-tactical-neuroscience" rel="noopener">The Harden Up Podcast</a></span>
+      <span><b>Host of</b> <a href="https://open.spotify.com/show/27U7AlycuIjYOCWgAEJjBr" rel="noopener">What is AI?</a> (2018 to 2019)</span>
+      <span><b>Worked with</b> Accura Outdoors</span>
+      <span>The Ohio State University</span>
+      <span>Oracle</span>
+      <span>NY State DCJS</span>
+      <span>Boise State University</span>
+    </div></div>
+  </section>
 
   <section class="work" id="work" aria-labelledby="work-h">
     <div class="work-pin">
       <header class="work-head">
-        <h2 id="work-h">Selected work</h2>
-        <p class="mono label ring-tip" aria-hidden="true">Scroll or drag to turn</p>
+        <h2 id="work-h">Selected work <sup id="workCount">10</sup></h2>
+        <p class="ring-tip" aria-hidden="true">Scroll or drag to turn</p>
       </header>
       <div class="ring-stage">
         <ol class="ring" id="ring">
-          <li><a class="panel" data-motif="net" href="https://advancedanalyticsgroup.org/" rel="noopener">
-            <span class="p-k mono">Advisory firm</span><span class="p-t">Advanced Analytics Group</span>
+          <li><a class="panel k-adv" href="https://advancedanalyticsgroup.org/" rel="noopener">
+            <span class="p-k">Advisory firm</span><span class="p-t">Advanced Analytics Group</span>
             <span class="p-d">Independent AI advice for public agencies and regulated organizations. What to adopt, who to trust, how to govern it.</span>
-            <span class="p-u mono">advancedanalyticsgroup.org ↗</span></a></li>
-          <li><figure class="panel quote" data-motif="none">
-            <span class="p-k mono">Client</span>
+            <span class="p-u">advancedanalyticsgroup.org ↗</span></a></li>
+          <li><figure class="panel k-client quote">
+            <span class="p-k">Client</span>
             <blockquote class="p-q">“AAG gave me more than tools. They taught me how AI actually works, so I can keep up as it evolves and put it to use as Accura Outdoors grows. I went from using AI for simple questions to seeing where it can make us more efficient and open up new growth.”</blockquote>
-            <figcaption class="p-u mono">Jared Wilson, CEO, Accura Outdoors</figcaption></figure></li>
-          <li><a class="panel" data-motif="grid" href="https://advancedanalyticsgroup.org/" rel="noopener">
-            <span class="p-k mono">Advisory services</span><span class="p-t">From audit to roadmap</span>
+            <figcaption class="p-u">Jared Wilson, CEO, Accura Outdoors</figcaption></figure></li>
+          <li><a class="panel k-adv" href="https://advancedanalyticsgroup.org/" rel="noopener">
+            <span class="p-k">Advisory services</span><span class="p-t">From audit to roadmap</span>
             <span class="p-d">AI audits and strategy, independent vendor evaluations, executive AI enablement, and fractional AI leadership.</span>
-            <span class="p-u mono">See services ↗</span></a></li>
-          <li><a class="panel" data-motif="neuron" href="https://tacticalneuro.com/" rel="noopener">
-            <span class="p-k mono">Speaking & training</span><span class="p-t">Tactical Neuroscience</span>
+            <span class="p-u">See services ↗</span></a></li>
+          <li><a class="panel k-talk" href="https://tacticalneuro.com/" rel="noopener">
+            <span class="p-k">Speaking and training</span><span class="p-t">Tactical Neuroscience</span>
             <span class="p-d">Brain science turned into training for law enforcement, fire and EMS, built for operationally realistic conditions.</span>
-            <span class="p-u mono">tacticalneuro.com ↗</span></a></li>
-          <li><a class="panel" data-motif="pulse" href="https://tacticalneuro.com/" rel="noopener">
-            <span class="p-k mono">Keynotes & workshops</span><span class="p-t">Decisions under stress</span>
+            <span class="p-u">tacticalneuro.com ↗</span></a></li>
+          <li><a class="panel k-talk" href="https://tacticalneuro.com/" rel="noopener">
+            <span class="p-k">Keynotes and workshops</span><span class="p-t">Decisions under stress</span>
             <span class="p-d">The science of stress and performance, building high-performance teams, and scenario design based on brain science.</span>
-            <span class="p-u mono">Book a session ↗</span></a></li>
-          <li><a class="panel" data-motif="wave" href="https://open.spotify.com/show/27U7AlycuIjYOCWgAEJjBr" rel="noopener">
-            <span class="p-k mono">Host · 2018 to 2019</span><span class="p-t">What is AI?</span>
+            <span class="p-u">Book a session ↗</span></a></li>
+          <li><a class="panel k-pod" href="https://open.spotify.com/show/27U7AlycuIjYOCWgAEJjBr" rel="noopener">
+            <span class="p-k">Host, 2018 to 2019</span><span class="p-t">What is AI?</span>
             <span class="p-d">A short series, with expert guests, on how the technology was changing the people who used it.</span>
-            <span class="p-u mono">Listen on Spotify ↗</span></a></li>
-          <li><a class="panel" data-motif="wave2" href="https://www.buzzsprout.com/815287/9089163-ep-20-dr-justin-smith-of-tactical-neuroscience" rel="noopener">
-            <span class="p-k mono">Guest · Episode 20</span><span class="p-t">The Harden Up Podcast</span>
+            <span class="p-u">Listen on Spotify ↗</span></a></li>
+          <li><a class="panel k-pod" href="https://www.buzzsprout.com/815287/9089163-ep-20-dr-justin-smith-of-tactical-neuroscience" rel="noopener">
+            <span class="p-k">Guest, episode 20</span><span class="p-t">The Harden Up Podcast</span>
             <span class="p-d">A conversation about Tactical Neuroscience and the brain science of performing under pressure.</span>
-            <span class="p-u mono">Listen ↗</span></a></li>
-          <li><a class="panel" data-motif="wave3" href="https://open.spotify.com/episode/70cCz5TVRJzm2lhgfoago8" rel="noopener">
-            <span class="p-k mono">Guest · Two episodes</span><span class="p-t">Fieldcraft Survival</span>
+            <span class="p-u">Listen ↗</span></a></li>
+          <li><a class="panel k-pod" href="https://open.spotify.com/episode/70cCz5TVRJzm2lhgfoago8" rel="noopener">
+            <span class="p-k">Guest, two episodes</span><span class="p-t">Fieldcraft Survival</span>
             <span class="p-d">Applied neuroscience for people who work in high-stress environments.</span>
-            <span class="p-u mono">Listen to part 1 ↗</span></a></li>
-          <li><div class="panel" data-motif="net">
-            <span class="p-k mono">AI expert & facilitator</span><span class="p-t">The Ohio State University</span>
+            <span class="p-u">Listen to part 1 ↗</span></a></li>
+          <li><div class="panel k-adv">
+            <span class="p-k">AI expert and facilitator</span><span class="p-t">The Ohio State University</span>
             <span class="p-d">Brought in by Ohio State as an AI expert and facilitator for a world-class engineering firm.</span>
-            <span class="p-u mono">Executive education</span></div></li>
-          <li><div class="panel" data-motif="orbit">
-            <span class="p-k mono">Audiences</span><span class="p-t">Worked with</span>
+            <span class="p-u">Executive education</span></div></li>
+          <li><div class="panel k-client">
+            <span class="p-k">Audiences</span><span class="p-t">Worked with</span>
             <span class="p-d">Accura Outdoors, The Ohio State University, Oracle, New York State DCJS, Boise State University, public agencies and first-responder teams.</span>
-            <span class="p-u mono">Boise, Idaho</span></div></li>
+            <span class="p-u">Boise, Idaho</span></div></li>
         </ol>
       </div>
       <div class="ring-nav">
-        <button class="btn" type="button" id="ringPrev" aria-label="Previous panel">←</button>
-        <span class="mono label" id="ringCount" aria-live="polite"></span>
-        <button class="btn" type="button" id="ringNext" aria-label="Next panel">→</button>
+        <button class="btn round" type="button" id="ringPrev" aria-label="Previous">←</button>
+        <span id="ringCount" aria-live="polite"></span>
+        <button class="btn round" type="button" id="ringNext" aria-label="Next">→</button>
       </div>
     </div>
   </section>
 
-  <footer class="site-foot mono">
-    <span>Justin Smith, PhD</span>
-    <span class="credit">Terrain: the Boise Foothills, from USGS 3DEP elevation data</span>
-    <a href="https://www.linkedin.com/in/justinsmithphd/" rel="noopener">LinkedIn</a>
-    <a href="#top">Back to the card ↑</a>
+  <footer class="site-foot" id="talk-more">
+    <a class="big-cta" href="mailto:contact@advancedanalyticsgroup.org?subject=Hello%20from%20justinsmithphd.com">Let’s talk <span aria-hidden="true">↗</span></a>
+    <div class="foot-grid">
+      <div><h3>Email</h3><a href="mailto:contact@advancedanalyticsgroup.org">contact@advancedanalyticsgroup.org</a></div>
+      <div><h3>Elsewhere</h3><a href="https://www.linkedin.com/in/justinsmithphd/" rel="noopener">LinkedIn</a><br><a href="https://advancedanalyticsgroup.org/" rel="noopener">Advanced Analytics Group</a><br><a href="https://tacticalneuro.com/" rel="noopener">Tactical Neuroscience</a></div>
+      <div><h3>Contact card</h3><a href="{{ '/assets/justin-smith.vcf' | relative_url }}" download>Save to your phone</a></div>
+      <div><h3>The map</h3><p>The lines behind this page are the real Boise Foothills, drawn from USGS 3DEP elevation data.</p></div>
+    </div>
+    <div class="foot-base"><span>© Justin Smith, PhD</span><a href="#top">Back to top ↑</a></div>
   </footer>
 </main>
 

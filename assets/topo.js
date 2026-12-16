@@ -57,16 +57,12 @@
     float f = abs(fract(v - .5) - .5) / max(w, 1e-4);  // distance to nearest contour, in pixels
     float line = 1. - smoothstep(.35, 1.25, f);
     float major = 1. - step(.5, mod(floor(v + .5), 5.));   // every fifth line
-    float a = line * mix(.13, .30, major);
+    float a = line * mix(.16, .34, major);
 
-    vec3 bg = vec3(.055,.051,.043);
-    vec3 ink = vec3(.925,.894,.839);
-    // light pooled near the top centre, darker toward the edges
-    vec2 c = gl_FragCoord.xy/R - vec2(.5,.62);
-    float glow = exp(-dot(c*vec2(1.,1.4), c*vec2(1.,1.4))*3.2);
-    vec3 col = bg + vec3(.035,.032,.027)*glow;
-    col = mix(col, ink, a * (.55 + .45*glow) * D);
-    col += (h1(gl_FragCoord.xy + fract(T)*91.) - .5) * .018;   // grain
+    vec3 paper = vec3(.914,.910,.894);
+    vec3 ink = vec3(.08,.08,.075);
+    vec3 col = mix(paper, ink, a * D);
+    col += (h1(gl_FragCoord.xy + fract(T)*91.) - .5) * .012;   // paper grain
     gl_FragColor = vec4(col, 1.);
   }`;
 
@@ -140,6 +136,32 @@
     gl.uniform1f(uMS, reduce ? 0 : cur.s);
     gl.uniform2f(uHS, HSx, HSy);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    place(reduce ? 30 : 30 + t, scs / vh * .05);
+  }
+
+  // ---- place names and scale bar follow the same transform as the shader
+  const B = { n: 43.745, s: 43.585, w: -116.29, e: -116.05 };
+  const KM_W = (B.e - B.w) * Math.cos(43.665 * Math.PI / 180) * 111.32;   // map width in km
+  const box = document.getElementById('mapLabels'), bar = document.getElementById('scaleBar');
+  const marks = box ? [...box.children].map(el => {
+    const [lat, lon] = el.dataset.ll.split(',').map(Number);
+    return { el, tx: (lon - B.w) / (B.e - B.w), ty: 1 - (B.n - lat) / (B.n - B.s) };
+  }) : [];
+  let placed = false;
+  function place(T, S) {
+    if (!texOK) return;
+    const W = innerWidth, Hh = innerHeight;
+    const ar = (W / Hh) / (HSx / HSy), kx = ar > 1 ? 1 : ar, ky = ar > 1 ? 1 / ar : 1;
+    const dx = .06 * Math.sin(T * .011), dy = .05 * Math.cos(T * .008);
+    for (const m of marks) {
+      const ux = (m.tx - .5 - dx) * 1.3 / kx + .5, uy = (m.ty - .5 - dy + S) * 1.3 / ky + .5;
+      m.el.style.transform = `translate(${(ux * W).toFixed(1)}px, ${((1 - uy) * Hh - 9).toFixed(1)}px)`;
+    }
+    if (bar) {
+      const pxPerKm = W * 1.3 / kx / KM_W;
+      bar.style.width = Math.round(pxPerKm) + 'px';
+    }
+    if (!placed && box) { placed = true; box.classList.add('on'); }
   }
   function frame(now) { if (!visible) return; if (texOK) draw(now); requestAnimationFrame(frame); }
 

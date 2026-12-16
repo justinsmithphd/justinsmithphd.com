@@ -1,4 +1,4 @@
-// The business card: gentle reveal, typed thesis line, flip front/back, pointer tilt.
+// The business card: gentle reveal, flip front/back, pointer tilt. Also the Boise clock and the marquee.
 (() => {
   const body = document.body;
   const card = document.getElementById('card');
@@ -8,40 +8,23 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
 
-  // ---- thesis typewriter (screen readers get the full sentence immediately)
-  const thesis = document.getElementById('thesis');
-  const full = thesis.textContent.trim();
-  let typed = null;
-  if (!reduce) {
-    thesis.innerHTML = '';
-    const sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = full;
-    typed = document.createElement('span'); typed.className = 'typed'; typed.setAttribute('aria-hidden', 'true');
-    const ghost = document.createElement('span'); ghost.setAttribute('aria-hidden', 'true');
-    ghost.style.visibility = 'hidden'; ghost.textContent = full;      // reserves the final height: no layout jump
-    thesis.append(sr, typed);
-    thesis.style.position = 'relative';
-    typed.style.cssText = 'position:absolute;inset:0';
-    thesis.append(ghost);
+  // ---- local time in Boise, in the nav
+  const clock = document.getElementById('clock');
+  if (clock && window.Intl) {
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Boise', hour: 'numeric', minute: '2-digit' });
+    const tick = () => { clock.innerHTML = ''; clock.append('Boise, Idaho  '); const b = document.createElement('b'); b.textContent = fmt.format(new Date()).toLowerCase(); clock.append(b); };
+    tick(); setInterval(tick, 15000);
   }
-  function type() {
-    if (!typed) return;
-    const cur = document.createElement('span'); cur.className = 'cursor';
-    let i = 0;
-    (function tick() {
-      typed.textContent = full.slice(0, i);
-      typed.append(cur);
-      if (i++ >= full.length) { setTimeout(() => cur.remove(), 2400); return; }
-      const ch = full[i - 1];
-      setTimeout(tick, ch === ':' || ch === ',' ? 180 : 14 + Math.random() * 22);
-    })();
-  }
+
+  // ---- marquee: duplicate the run once so the loop is seamless
+  const track = document.getElementById('track');
+  if (track && !reduce) [...track.children].forEach(n => { const c = n.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.querySelectorAll('a').forEach(a => a.tabIndex = -1); track.appendChild(c); });
 
   // ---- reveal: the card settles in once the fonts are ready (no intro to wait through)
   let shown = false;
   function reveal() {
     if (shown) return; shown = true;
     requestAnimationFrame(() => body.classList.remove('intro'));
-    setTimeout(type, reduce ? 0 : 700);
   }
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(reveal);
   setTimeout(reveal, 1200);                           // safety net if fonts stall
@@ -54,7 +37,7 @@
     front.inert = toBack; back.inert = !toBack;
     front.setAttribute('aria-hidden', toBack); back.setAttribute('aria-hidden', !toBack);
     const h = (toBack ? back : front).querySelector('[tabindex="-1"]');
-    if (!quiet && card.getBoundingClientRect().top < 0) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    if (!quiet && card.getBoundingClientRect().top < 60) scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); else if (false) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     if (!quiet) setTimeout(() => h && h.focus({ preventScroll: true }), reduce ? 0 : 450);
   }
   setFace(false, true);

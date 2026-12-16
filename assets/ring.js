@@ -56,7 +56,7 @@
     }
     return svg;
   }
-  panels.forEach((p, i) => { if (p.dataset.motif !== 'none') p.prepend(motif(p.dataset.motif || 'orbit', i + 1)); });
+  panels.forEach((p, i) => { if (p.dataset.motif && p.dataset.motif !== 'none') p.prepend(motif(p.dataset.motif, i + 1)); });
 
   if (reduce || !CSS.supports('transform-style', 'preserve-3d')) {
     sec.classList.add('flat');
@@ -97,7 +97,7 @@
     if (best !== active) {
       active = best;
       items.forEach((li, i) => { li.classList.toggle('front', i === best); panels[i].tabIndex = i === best ? 0 : -1; });
-      if (count) count.textContent = `${best + 1} of ${N}`;
+      if (count) count.textContent = `${String(best + 1).padStart(2, '0')} / ${String(N).padStart(2, '0')}`;
     }
   }
   // turn by whole panels and land square to the viewer
