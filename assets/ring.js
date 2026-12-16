@@ -94,8 +94,9 @@
       items.forEach((li, i) => {
         const a = ((i * STEP + rot) % 360 + 540) % 360 - 180;           // -180..180, 0 = facing us
         const f = Math.cos(a * Math.PI / 180), vis = Math.max(0, f);
-        li.style.opacity = (.12 + .88 * Math.pow(vis, 1.6)).toFixed(3);
-        li.style.filter = f > .97 ? '' : `blur(${((1 - f) * 2.4).toFixed(2)}px) grayscale(${(1 - vis).toFixed(2)})`;
+        // back panels stay solid enough to count all five; only a light blur and a little gray set them back
+        li.style.opacity = (.62 + .38 * Math.pow(vis, 1.2)).toFixed(3);
+        li.style.filter = f > .97 ? '' : `blur(${((1 - f) * .9).toFixed(2)}px) grayscale(${((1 - vis) * .6).toFixed(2)}) brightness(${(.94 + .06 * vis).toFixed(3)})`;
         if (f > bestF) { bestF = f; best = i; }
       });
       if (best !== active) {

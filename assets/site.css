@@ -168,9 +168,10 @@ a:hover { text-decoration-color: var(--signal); }
 .work-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(3rem, 7vw, 5.8rem); line-height: .92; letter-spacing: -.015em; }
 .work-head .ch { display: block; font-family: var(--sans); font-size: 15px; font-weight: 500; letter-spacing: .08em; color: var(--signal); margin-bottom: 10px; }
 .work-head sup { font-family: var(--sans); font-size: .28em; font-weight: 500; vertical-align: top; position: relative; top: .35em; color: var(--muted); letter-spacing: 0; }
+.work-sub { margin: 14px 0 0; max-width: 34ch; font-size: 18px; line-height: 1.4; color: var(--muted); }
 .ring-tip { margin: 0; color: var(--muted); font-size: 15px; }
 
-.ring-stage { --pw: min(400px, 68vw, 46vh); width: 100%; height: calc(var(--pw) * 1.6); perspective: 1500px; perspective-origin: 50% 40%;
+.ring-stage { --pw: min(400px, 68vw, 42vh); width: 100%; height: calc(var(--pw) * 1.6); perspective: 1500px; perspective-origin: 50% 40%;
   display: flex; align-items: center; justify-content: center; }
 .work.turning .ring-stage { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .work.turning .ring-stage:active { cursor: grabbing; }
@@ -213,12 +214,6 @@ a.panel:hover .p-u { color: var(--signal); }
 .work.flat .ring, .work:not(.turning):not(.flat) .ring { width: min(72rem, 100%); height: auto; display: grid; gap: 16px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .work.flat .ring-nav, .work.flat .ring-tip { display: none; }
-
-/* ---------- bridge between the two rings ---------- */
-.bridge { position: relative; z-index: 1; width: min(72rem, calc(100% - 40px)); margin: 0 auto; padding: 18vh 0 20vh;
-  display: grid; gap: 4vh; font-family: var(--serif); font-weight: 400; line-height: 1; letter-spacing: -.015em; }
-.bridge p { margin: 0; font-size: clamp(2.2rem, 5.4vw, 4.8rem); max-width: 16ch; }
-.bridge-b { justify-self: end; text-align: right; max-width: 18ch !important; }
 
 /* ---------- footer ---------- */
 .site-foot { position: relative; z-index: 1; background: #141413; color: #e9e8e4; padding: 72px 24px 28px;
