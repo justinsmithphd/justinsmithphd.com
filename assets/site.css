@@ -42,7 +42,9 @@ a:hover { text-decoration-color: var(--fg); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- background ---------- */
-/* Quiet placeholder ground: deep warm charcoal, one soft light, fine grain. */
+/* Ground under the topographic canvas (and the fallback when WebGL is unavailable). */
+#topo { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+#topo.on { opacity: 1; }
 .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
     radial-gradient(70% 55% at 50% 38%, rgba(236,228,214,.07), transparent 70%),
@@ -285,7 +287,7 @@ a.panel:hover .p-u { color: var(--fg); }
 .page footer { margin-top: 4rem; color: var(--dim); font-size: .9rem; }
 
 @media print {
-  .work, .site-foot, .cue, .bg, .card-foot, .back-foot .btn { display: none !important; }
+  .work, .site-foot, .cue, .bg, #topo, .card-foot, .back-foot .btn { display: none !important; }
   body { overflow: visible !important; background: #fff; color: #000; }
   .face { position: static; transform: none !important; backdrop-filter: none; background: #fff; color: #000; border-color: #999; margin-bottom: 1rem; }
   .card-inner { display: block; transform: none !important; }
