@@ -39,7 +39,7 @@ description: Neuroscientist, AI, Decision-Making. I help leaders make better dec
 
         <section class="face front" id="front" aria-labelledby="name">
           <div class="card-top">
-            <span>Neuroscientist, AI, Decision-Making</span>
+            <span>Neuroscience + AI</span>
             <span>Boise, Idaho</span>
           </div>
           <h1 id="name" class="name" tabindex="-1">Justin Smith, PhD</h1>
@@ -72,8 +72,13 @@ description: Neuroscientist, AI, Decision-Making. I help leaders make better dec
             <span>Contact</span>
             <button class="linkish" type="button" data-flip aria-controls="front">Turn the card over</button>
           </div>
-          <h2 id="talk" class="name" tabindex="-1">Let’s talk.</h2>
-          <p class="bio">Heard me on a podcast? Start here.</p>
+          <div class="back-head">
+            <div>
+              <h2 id="talk" class="name" tabindex="-1">Let’s talk.</h2>
+              <p class="bio">Heard me on a podcast? Start here.</p>
+            </div>
+            <img class="portrait" src="{{ '/assets/portrait.jpg' | relative_url }}" width="400" height="500" alt="Justin Smith">
+          </div>
           <dl class="contact">
             <div><dt>AI advisory</dt><dd><a href="mailto:contact@advancedanalyticsgroup.org?subject=Hello%20from%20justinsmithphd.com">contact@advancedanalyticsgroup.org</a></dd></div>
             <div><dt>Speaking and training</dt><dd><a href="https://tacticalneuro.com/pages/contact" rel="noopener">Booking request at tacticalneuro.com</a></dd></div>
@@ -114,7 +119,7 @@ description: Neuroscientist, AI, Decision-Making. I help leaders make better dec
       <div class="ring-stage">
         <ol class="ring" id="ring">
           <li><a class="panel k-adv" href="https://advancedanalyticsgroup.org/" rel="noopener">
-            <span class="p-k">Advisory firm</span><span class="p-t">Advanced Analytics Group</span>
+            <span class="p-k"><i class="mark aag" aria-hidden="true"></i>Advisory firm</span><span class="p-t">Advanced Analytics Group</span>
             <span class="p-d">Independent AI advice for public agencies and regulated organizations. What to adopt, who to trust, how to govern it.</span>
             <span class="p-u">advancedanalyticsgroup.org ↗</span></a></li>
           <li><figure class="panel k-client quote">
@@ -126,7 +131,7 @@ description: Neuroscientist, AI, Decision-Making. I help leaders make better dec
             <span class="p-d">AI audits and strategy, independent vendor evaluations, executive AI enablement, and fractional AI leadership.</span>
             <span class="p-u">See services ↗</span></a></li>
           <li><a class="panel k-talk" href="https://tacticalneuro.com/" rel="noopener">
-            <span class="p-k">Speaking and training</span><span class="p-t">Tactical Neuroscience</span>
+            <span class="p-k"><i class="mark tn" aria-hidden="true"></i>Speaking and training</span><span class="p-t">Tactical Neuroscience</span>
             <span class="p-d">Brain science turned into training for law enforcement, fire and EMS, built for operationally realistic conditions.</span>
             <span class="p-u">tacticalneuro.com ↗</span></a></li>
           <li><a class="panel k-talk" href="https://tacticalneuro.com/" rel="noopener">
@@ -153,7 +158,6 @@ description: Neuroscientist, AI, Decision-Making. I help leaders make better dec
             <span class="p-k">Audiences</span><span class="p-t">Worked with</span>
             <span class="p-d">Accura Outdoors, The Ohio State University, Oracle, New York State DCJS, Boise State University, public agencies and first-responder teams.</span>
             <span class="p-u">Boise, Idaho</span></div></li>
-          <li class="fig" aria-hidden="true">{% include figure.svg %}</li>
         </ol>
       </div>
       <div class="ring-nav">

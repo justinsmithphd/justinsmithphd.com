@@ -128,6 +128,9 @@ a:hover { text-decoration-color: var(--signal); }
 .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--card-muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .linkish:hover { color: var(--card-ink); }
 
+.back-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.portrait { display: block; width: 132px; height: auto; aspect-ratio: 4 / 5; border-radius: 4px; flex: none;
+  box-shadow: 0 0 0 1px rgba(242,240,234,.12); }
 .contact { margin: 24px 0 0; }
 .contact div { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; padding: 14px 0; border-top: 1px solid rgba(242,240,234,.16); }
 .contact div:last-child { border-bottom: 1px solid rgba(242,240,234,.16); }
@@ -172,6 +175,11 @@ a:hover { text-decoration-color: var(--signal); }
 .panel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--tab, var(--ink)); }
 .k-adv { --tab: var(--ink); } .k-client { --tab: var(--signal); } .k-talk { --tab: #6d7a52; } .k-pod { --tab: #9a9387; }
 .p-k { font-size: 15px; color: var(--muted); margin-top: 4px; }
+/* the two firms' marks, small and in the page's ink, only where each firm is named */
+.mark { display: inline-block; vertical-align: -3px; margin-right: 8px; background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.mark.aag { width: 30px; height: 16px; --m: url('aag-mark.svg'); }
+.mark.tn { width: 17px; height: 17px; --m: url('tn-mark.png'); }
 .p-t { font-family: var(--serif); font-size: 2.35rem; font-weight: 400; line-height: 1; letter-spacing: -.01em; }
 .p-d { font-size: 17px; line-height: 1.45; color: var(--panel-sub); }
 .p-q { margin: 4px 0 0; font-size: 1.3rem; line-height: 1.3; letter-spacing: -.015em; font-weight: 500; }
@@ -226,11 +234,12 @@ body.intro .front > * { opacity: 0; transform: translateY(8px); }
   .nav-time { display: none; }
   .stage { padding: 76px 12px 28px; align-items: flex-start; }
   .face { padding: 26px 22px 24px; }
-  .card-top { font-size: 15px; flex-direction: column; gap: 2px; margin-bottom: 18px; }
+  .card-top { font-size: 15px; flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 18px; }
   .door { grid-template-columns: 1fr; padding-right: 36px; }
   .door-k { grid-row: auto; padding: 0; }
   .door-d { font-size: 17px; }
   .contact div { grid-template-columns: 1fr; gap: 2px; }
+  .portrait { width: 92px; }
   .back-foot { flex-direction: column; align-items: flex-start; gap: 16px; }
   .track { font-size: 18px; gap: 36px; }
   .ring-stage { --pw: 86vw; height: calc(var(--pw) * 1.78); }
