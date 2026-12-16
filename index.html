@@ -10,7 +10,8 @@ description: Neuroscientist and AI advisor. Independent AI advice for public age
 <body class="home-page intro">
   <canvas id="camo" aria-hidden="true"></canvas>
 
-  <main class="stage" id="stage">
+  <main id="top">
+  <div class="stage" id="stage">
     <div class="card" id="card">
       <div class="card-inner" id="cardInner">
 
@@ -89,9 +90,67 @@ description: Neuroscientist and AI advisor. Independent AI advice for public age
       <span class="grp"><span class="label">Host of</span> <a href="https://open.spotify.com/show/27U7AlycuIjYOCWgAEJjBr" rel="noopener">What is AI?</a> (2018 to 2019), on how AI changes people</span>
       <span class="grp"><span class="label">Worked with</span> Oracle · NY State DCJS · Boise State University</span>
     </p>
-  </main>
+    <a class="cue mono" href="#work">Selected work <span aria-hidden="true">↓</span></a>
+  </div>
+
+  <section class="work" id="work" aria-labelledby="work-h">
+    <div class="work-pin">
+      <header class="work-head">
+        <h2 id="work-h">Selected work</h2>
+        <p class="mono label ring-tip" aria-hidden="true">Scroll to turn</p>
+      </header>
+      <div class="ring-stage">
+        <ol class="ring" id="ring">
+          <li><a class="panel" data-motif="net" href="https://advancedanalyticsgroup.org/" rel="noopener">
+            <span class="p-k mono">Advisory firm</span><span class="p-t">Advanced Analytics Group</span>
+            <span class="p-d">Independent AI advice for public agencies and regulated organizations. What to adopt, who to trust, how to govern it.</span>
+            <span class="p-u mono">advancedanalyticsgroup.org ↗</span></a></li>
+          <li><a class="panel" data-motif="grid" href="https://advancedanalyticsgroup.org/" rel="noopener">
+            <span class="p-k mono">Advisory services</span><span class="p-t">From audit to roadmap</span>
+            <span class="p-d">AI audits and strategy, independent vendor evaluations, executive AI enablement, and fractional AI leadership.</span>
+            <span class="p-u mono">See services ↗</span></a></li>
+          <li><a class="panel" data-motif="neuron" href="https://tacticalneuro.com/" rel="noopener">
+            <span class="p-k mono">Speaking & training</span><span class="p-t">Tactical Neuroscience</span>
+            <span class="p-d">Brain science turned into training for law enforcement, fire and EMS, built for operationally realistic conditions.</span>
+            <span class="p-u mono">tacticalneuro.com ↗</span></a></li>
+          <li><a class="panel" data-motif="pulse" href="https://tacticalneuro.com/" rel="noopener">
+            <span class="p-k mono">Keynotes & workshops</span><span class="p-t">Decisions under stress</span>
+            <span class="p-d">The science of stress and performance, building high-performance teams, and scenario design based on brain science.</span>
+            <span class="p-u mono">Book a session ↗</span></a></li>
+          <li><a class="panel" data-motif="wave" href="https://open.spotify.com/show/27U7AlycuIjYOCWgAEJjBr" rel="noopener">
+            <span class="p-k mono">Host · 2018 to 2019</span><span class="p-t">What is AI?</span>
+            <span class="p-d">A short series, with expert guests, on how the technology was changing the people who used it.</span>
+            <span class="p-u mono">Listen on Spotify ↗</span></a></li>
+          <li><a class="panel" data-motif="wave2" href="https://www.buzzsprout.com/815287/9089163-ep-20-dr-justin-smith-of-tactical-neuroscience" rel="noopener">
+            <span class="p-k mono">Guest · Episode 20</span><span class="p-t">The Harden Up Podcast</span>
+            <span class="p-d">A conversation about Tactical Neuroscience and the brain science of performing under pressure.</span>
+            <span class="p-u mono">Listen ↗</span></a></li>
+          <li><div class="panel" data-motif="wave3">
+            <span class="p-k mono">Guest</span><span class="p-t">Fieldcraft Survival</span>
+            <span class="p-d">Applied neuroscience for people who work in high-stress environments.</span>
+            <span class="p-u mono">Podcast</span></div></li>
+          <li><div class="panel" data-motif="orbit">
+            <span class="p-k mono">Audiences</span><span class="p-t">Worked with</span>
+            <span class="p-d">Oracle, New York State DCJS, Boise State University, public agencies and first-responder teams.</span>
+            <span class="p-u mono">Boise, Idaho</span></div></li>
+        </ol>
+      </div>
+      <div class="ring-nav">
+        <button class="btn" type="button" id="ringPrev" aria-label="Previous panel">←</button>
+        <span class="mono label" id="ringCount" aria-live="polite"></span>
+        <button class="btn" type="button" id="ringNext" aria-label="Next panel">→</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot mono">
+    <span>Justin Smith, PhD</span>
+    <a href="#top">Back to the card ↑</a>
+  </footer>
+</main>
 
   <script src="{{ '/assets/camo.js' | relative_url }}" defer></script>
   <script src="{{ '/assets/card.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/ring.js' | relative_url }}" defer></script>
 </body>
 </html>

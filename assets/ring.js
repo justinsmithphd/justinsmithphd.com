@@ -1,0 +1,131 @@
+// "Selected work": a ring of panels that turns only as the visitor scrolls, and stops when they stop.
+// Panels facing away fall out of focus (depth of field). Reduce Motion gets a plain grid.
+(() => {
+  const ring = document.getElementById('ring');
+  const sec = document.getElementById('work');
+  if (!ring || !sec) return;
+  const items = [...ring.children];
+  const panels = items.map(li => li.firstElementChild);
+  const N = items.length, STEP = 360 / N;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.getElementById('camo');
+
+  // ---- line-art motifs, drawn once per panel (deterministic, so every visit looks the same)
+  const NS = 'http://www.w3.org/2000/svg';
+  function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+  function motif(kind, seed) {
+    const r = rng(seed * 997 + 13), W = 300, H = 120;
+    for (let i = 0; i < 6; i++) r();                   // decorrelate neighbouring seeds
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('aria-hidden', 'true'); svg.classList.add('p-m');
+    const add = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
+    if (kind.startsWith('wave')) {                       // audio waveform
+      const n = 64, ph = r() * 6;
+      for (let i = 0; i < n; i++) {
+        const x = 6 + i * (W - 12) / (n - 1);
+        const a = (Math.sin(i * .21 + ph) * .5 + .5) * (Math.sin(i * .05 + ph * 2) * .5 + .6) * (.35 + r() * .65);
+        const h = 4 + a * (H - 20);
+        add('line', { x1: x, x2: x, y1: H / 2 - h / 2, y2: H / 2 + h / 2 });
+      }
+    } else if (kind === 'net') {                         // small network graph
+      const pts = Array.from({ length: 14 }, () => [12 + r() * (W - 24), 12 + r() * (H - 24)]);
+      pts.forEach((p, i) => pts.forEach((q, j) => { if (j > i && Math.hypot(p[0] - q[0], p[1] - q[1]) < 80) add('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], class: 'thin' }); }));
+      pts.forEach(p => add('circle', { cx: p[0], cy: p[1], r: 2.6 }));
+    } else if (kind === 'neuron') {                      // soma with branching dendrites
+      const cx = W / 2, cy = H / 2;
+      const branch = (x, y, ang, len, d) => {
+        if (d > 4 || len < 5) return;
+        const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+        add('line', { x1: x, y1: y, x2, y2, class: d > 1 ? 'thin' : '' });
+        branch(x2, y2, ang + (r() - .5) * .9 - .3, len * .68, d + 1);
+        branch(x2, y2, ang + (r() - .5) * .9 + .3, len * .68, d + 1);
+      };
+      for (let k = 0; k < 7; k++) branch(cx, cy, k / 7 * 6.283 + r() * .4, 26 + r() * 14, 0);
+      add('circle', { cx, cy, r: 7, class: 'fill' });
+    } else if (kind === 'pulse') {                       // stress response trace
+      let d = `M0 ${H / 2}`;
+      for (let x = 0; x <= W; x += 3) {
+        const spike = (x % 75) > 30 && (x % 75) < 42 ? Math.sin(((x % 75) - 30) / 12 * Math.PI) * -46 : 0;
+        d += ` L${x} ${(H / 2 + spike + Math.sin(x * .09) * 3).toFixed(1)}`;
+      }
+      add('path', { d, fill: 'none' });
+    } else if (kind === 'grid') {                        // roadmap: steps on a grid
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) add('rect', { x: 10 + i * 58, y: 12 + j * 34, width: 48, height: 24, rx: 3, class: r() > .55 ? 'fill' : 'thin' });
+    } else {                                             // orbit: concentric rings
+      for (let i = 1; i <= 5; i++) add('ellipse', { cx: W / 2, cy: H / 2, rx: i * 26, ry: i * 9, class: 'thin' });
+      for (let i = 0; i < 6; i++) { const a = r() * 6.283, k = 1 + Math.floor(r() * 5); add('circle', { cx: W / 2 + Math.cos(a) * k * 26, cy: H / 2 + Math.sin(a) * k * 9, r: 3, class: 'fill' }); }
+    }
+    return svg;
+  }
+  panels.forEach((p, i) => p.prepend(motif(p.dataset.motif || 'orbit', i + 1)));
+
+  // ---- the gentle color fade of the background as the visitor leaves the card
+  let lastF = -1;
+  function bg() {
+    if (!canvas) return;
+    const k = Math.min(1, Math.max(0, scrollY / innerHeight));
+    const f = Math.round(k * 100) / 100;
+    if (f === lastF) return; lastF = f;
+    canvas.style.filter = f ? `saturate(${1 - .8 * f}) brightness(${1 - .45 * f}) blur(${(f * 3).toFixed(1)}px)` : '';
+  }
+
+  if (reduce || !CSS.supports('transform-style', 'preserve-3d')) {
+    sec.classList.add('flat');
+    addEventListener('scroll', bg, { passive: true }); bg();
+    return;
+  }
+  sec.classList.add('turning');
+
+  // ---- geometry
+  let R = 0, top = 0, range = 1;
+  function measure() {
+    const w = panels[0].offsetWidth;
+    R = (w / 2) / Math.tan(Math.PI / N) * 1.12;
+    ring.style.setProperty('--R', R.toFixed(0) + 'px');
+    items.forEach((li, i) => { li.style.transform = `rotateY(${i * STEP}deg) translateZ(${R.toFixed(0)}px)`; });
+    top = sec.getBoundingClientRect().top + scrollY;
+    range = Math.max(1, sec.offsetHeight - innerHeight);
+  }
+
+  // ---- motion: the ring follows scroll position with a little inertia, then rests
+  let rot = 0, goal = 0, raf = 0, active = -1;
+  const count = document.getElementById('ringCount');
+  function progress() { return Math.min(1, Math.max(0, (scrollY - top) / range)); }
+  function target() { goal = -progress() * (N - 1) * STEP; if (!raf) raf = requestAnimationFrame(tick); }
+  function tick() {
+    raf = 0;
+    rot += (goal - rot) * .14;
+    if (Math.abs(goal - rot) < .02) rot = goal; else raf = requestAnimationFrame(tick);
+    ring.style.transform = `translateZ(${(-R).toFixed(0)}px) rotateX(-7deg) rotateY(${rot.toFixed(2)}deg)`;
+    let best = 0, bestF = -2;
+    items.forEach((li, i) => {
+      let a = ((i * STEP + rot) % 360 + 540) % 360 - 180;           // -180..180, 0 = facing us
+      const f = Math.cos(a * Math.PI / 180);
+      const vis = Math.max(0, f);
+      li.style.opacity = (.12 + .88 * Math.pow(vis, 1.6)).toFixed(3);
+      li.style.filter = f > .97 ? '' : `blur(${((1 - f) * 2.4).toFixed(2)}px) grayscale(${(1 - vis).toFixed(2)})`;
+      if (f > bestF) { bestF = f; best = i; }
+    });
+    if (best !== active) {
+      active = best;
+      items.forEach((li, i) => { li.classList.toggle('front', i === best); panels[i].tabIndex = i === best ? 0 : -1; });
+      if (count) count.textContent = `${best + 1} of ${N}`;
+    }
+  }
+  // bring panel i to the front by scrolling to its spot (scroll stays the single source of truth)
+  function go(i) {
+    i = Math.max(0, Math.min(N - 1, i));
+    scrollTo({ top: top + (i / (N - 1)) * range + 1, behavior: 'smooth' });
+  }
+  document.getElementById('ringPrev').addEventListener('click', () => go(active - 1));
+  document.getElementById('ringNext').addEventListener('click', () => go(active + 1));
+  ring.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowRight') { ev.preventDefault(); go(active + 1); }
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(active - 1); }
+  });
+
+  addEventListener('scroll', () => { target(); bg(); }, { passive: true });
+  addEventListener('resize', () => { measure(); target(); });
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); target(); });
+  measure(); bg(); target();
+})();
